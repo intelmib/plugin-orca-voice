@@ -1,0 +1,55 @@
+// Contrato painel <-> worker, declarado uma vez: src/panel.tsx e src/worker.ts leem daqui.
+export {}
+
+export type Workspace = { id: string; name: string; projectId: string | null }
+
+/** Uma leitura já feita; `text` vem cortado para caber na mensagem ao painel. */
+export type VoiceEntry = { id: string; at: number; text: string; agent?: string | null; title?: string | null; workspace?: Workspace | null }
+/** Uma voz instalada: `engine` é o motor e `file` o arquivo do modelo. */
+export type VoiceOption = { engine: string; engineLabel: string; file: string; name: string }
+export type VoiceChoice = { engine: string; file: string }
+/** Fluxo de áudio para o celular; `url` só existe com o fluxo no ar. */
+export type PhoneState = { enabled: boolean; url: string | null; listeners: number; error: string | null }
+/**
+ * Motor de voz: `path` é o script configurado (vazio = voz embutida), `installing` avisa que a
+ * voz embutida está sendo baixada e `error` diz por que não dá para falar.
+ */
+export type EngineState = { path: string; installing: boolean; error: string | null }
+export type VoiceState = {
+  enabled: boolean
+  engine: EngineState
+  speakingId: string | null
+  focused: Workspace | null
+  history: VoiceEntry[]
+  voices: VoiceOption[]
+  /** Voz que o plugin usa para ler. */
+  choice: VoiceChoice
+  phone: PhoneState
+}
+
+declare module 'orca' {
+  interface PluginRequests {
+    /** Informa o idioma da interface do Orca, para o worker falar a mesma língua do painel. */
+    'voice.locale': { input: { locale: string }; output: VoiceState }
+    'voice.toggle': { output: VoiceState }
+    'voice.stop': { output: VoiceState }
+    /** Liga ou desliga o fluxo de áudio para o celular. */
+    'voice.phone.toggle': { output: VoiceState }
+    /** Troca o código de acesso do fluxo; o endereço anterior deixa de funcionar. */
+    'voice.phone.renew': { output: VoiceState }
+    /** Copia para a área de transferência do computador o endereço de pareamento. */
+    'voice.phone.copy': { output: { copied: boolean } }
+    /** Guarda o caminho do script de voz. */
+    'voice.engine.set': { input: { path: string }; output: VoiceState }
+    'voice.repeat': { input: { id: string }; output: VoiceState }
+    /** Passa a ler as respostas com esta voz. */
+    'voice.select': { input: VoiceChoice; output: VoiceState }
+    /** Fala uma frase curta com esta voz, sem mudar a escolha. */
+    'voice.sample': { input: VoiceChoice; output: VoiceState }
+    /** Copia o áudio da leitura para a pasta de downloads e devolve o caminho. */
+    'voice.download': { input: { id: string }; output: { path: string } }
+  }
+  interface PluginPanelEvents {
+    'voice.changed': VoiceState
+  }
+}

@@ -1,0 +1,277 @@
+// Painel do Orca Voice: liga/desliga, para a fala e lista as leituras já feitas.
+import {
+  atom,
+  Badge,
+  Button,
+  Card,
+  Code,
+  env,
+  EmptyState,
+  Heading,
+  IconButton,
+  Image,
+  Input,
+  List,
+  ListItem,
+  plugin,
+  read,
+  RadioGroup,
+  RelativeTime,
+  Row,
+  set,
+  Stack,
+  Switch,
+  Tab,
+  Tabs,
+  Text,
+  type PanelContext
+} from 'orca'
+import { messagesFor } from './i18n'
+import { qrText } from './phone/qr-code'
+import type { VoiceOption, VoiceState } from './protocol'
+
+// Textos no idioma da interface do Orca.
+const t = () => messagesFor(env.locale).panel
+
+const scope = atom('all')
+const query = atom('')
+const state = atom<VoiceState>({ focused: null, enabled: false, engine: { path: '', installing: false, error: null }, speakingId: null, history: [], voices: [], choice: { engine: '', file: '' }, phone: { enabled: false, url: null, listeners: 0, error: null } })
+/** Aviso logo abaixo do endereço do celular: copiado ou erro. */
+const copyNotice = atom('')
+
+async function copyPhoneUrl(): Promise<void> {
+  try {
+    await plugin.request('voice.phone.copy')
+    set(copyNotice, t().addressCopied)
+  } catch (error) {
+    set(copyNotice, t().copyFailed((error as Error).message))
+  }
+}
+
+async function renewPhoneToken(): Promise<void> {
+  try {
+    apply(await plugin.request('voice.phone.renew'))
+    set(copyNotice, t().tokenRenewed)
+  } catch (error) {
+    set(copyNotice, t().renewFailed((error as Error).message))
+  }
+}
+
+// Resultado do último download, mostrado no cartão da leitura baixada.
+const notice = atom<{ id: string; text: string } | null>(null)
+
+const apply = (next: VoiceState) => set(state, next)
+
+async function download(id: string): Promise<void> {
+  try {
+    const { path } = await plugin.request('voice.download', { id })
+    set(notice, { id, text: t().audioSaved(path) })
+  } catch (error) {
+    set(notice, { id, text: t().audioSaveFailed((error as Error).message) })
+  }
+}
+
+export function setup(ctx: PanelContext): void {
+  ctx.subscriptions.push(plugin.on('voice.changed', apply))
+  // O pedido informa o idioma ao worker e devolve o estado já nesse idioma.
+  void plugin.request('voice.locale', { locale: env.locale }).then(apply)
+}
+
+export default function Panel() {
+  const { enabled, engine, speakingId, history, focused, voices, choice, phone } = read(state)
+  const inUse = (voice: VoiceOption) => choice.engine === voice.engine && choice.file === voice.file
+  // O worker identifica a fala de um exemplo como `sample:<motor>:<arquivo>`.
+  const sampling = (voice: VoiceOption) => speakingId === `sample:${voice.engine}:${voice.file}`
+  const engines = [...new Set(voices.map((voice) => voice.engineLabel))]
+  const message = read(notice)
+  const copied = read(copyNotice)
+  const m = t()
+  const selected = read(scope)
+  const search = read(query).trim().toLowerCase()
+  const readings = history.filter(({ workspace, agent, title, text }) => {
+    if (selected === 'workspace' && (!focused || workspace?.id !== focused.id)) return false
+    if (selected === 'project' && (!focused?.projectId || workspace?.projectId !== focused.projectId)) return false
+    return !search || [workspace?.name, agent, title, text].some((value) => value?.toLowerCase().includes(search))
+  })
+  return (
+    <Stack gap="md">
+      <Row justify="between">
+        <Row align="center" gap="sm">
+          <Image src="assets/icon.png" alt="" size="xs" fit="contain" />
+          <Heading>{messagesFor(env.locale).name}</Heading>
+        </Row>
+        {speakingId ? <Badge tone="warning">{m.speaking}</Badge> : <Badge>{m.silent}</Badge>}
+      </Row>
+      {engine.installing ? (
+        <Text muted>{m.downloadingVoice}</Text>
+      ) : engine.error ? (
+        <Stack gap="sm">
+          <Text tone="danger">{m.noVoice(engine.error)}</Text>
+          {engine.path ? (
+            <Input
+              label={m.enginePathLabel}
+              defaultValue={engine.path}
+              placeholder={m.enginePathPlaceholder}
+              onSubmit={(path) => void plugin.request('voice.engine.set', { path }).then(apply)}
+            />
+          ) : null}
+        </Stack>
+      ) : null}
+      <Switch
+        label={m.readAloud}
+        checked={enabled}
+        onChange={() => void plugin.request('voice.toggle').then(apply)}
+      />
+      <Button
+        icon="stop"
+        disabled={!speakingId}
+        onPress={() => void plugin.request('voice.stop').then(apply)}
+      >
+        {m.stopSpeaking}
+      </Button>
+      <Tabs label={m.tabsLabel} defaultValue="leituras">
+        <Tab value="leituras" label={m.tabReadings}>
+          <Stack gap="md">
+              <RadioGroup label={m.scope} labelHidden orientation="horizontal" value={selected}
+                options={[
+                  { value: 'workspace', label: m.workspace },
+                  { value: 'project', label: m.project },
+                  { value: 'all', label: m.all }
+                ]}
+                onChange={(value) => set(scope, value)}
+              />
+              <Input type="search" label={m.search} labelHidden placeholder={m.search}
+                value={read(query)} onChange={(value) => set(query, value)} />
+              {history.length === 0 ? (
+                <EmptyState title={m.emptyTitle} description={m.emptyDescription} />
+              ) : readings.length === 0 ? (
+                <EmptyState title={m.noResults} />
+              ) : (
+                readings.map((entry) => (
+                  <Card key={entry.id}>
+                    <Stack gap="xs">
+                      {entry.workspace ? <Text size="xs" tone="accent" weight="semibold">{entry.workspace.name}</Text> : null}
+                      {entry.agent || entry.title ? (
+                        <Text weight="semibold" size="sm">{[entry.agent, entry.title].filter(Boolean).join(' · ')}</Text>
+                      ) : null}
+                      <Row justify="between">
+                        <Text muted size="xs">
+                          <RelativeTime at={entry.at} />
+                        </Text>
+                        {speakingId === entry.id ? <Badge tone="warning">{m.speaking}</Badge> : null}
+                      </Row>
+                      <Text size="sm">{entry.text}</Text>
+                      <Row gap="xs">
+                        <Button
+                          icon="refresh"
+                          onPress={() => void plugin.request('voice.repeat', { id: entry.id }).then(apply)}
+                        >
+                          {m.repeat}
+                        </Button>
+                        <Button variant="ghost" icon="download" onPress={() => void download(entry.id)}>
+                          {m.download}
+                        </Button>
+                      </Row>
+                      {message?.id === entry.id ? (
+                        <Text tone="accent" size="xs">
+                          {message.text}
+                        </Text>
+                      ) : null}
+                    </Stack>
+                  </Card>
+                ))
+              )}
+          </Stack>
+        </Tab>
+        <Tab value="vozes" label={m.tabVoices}>
+          <Stack gap="md">
+              {engines.map((engine) => (
+                <Stack key={engine} gap="xs">
+                  <Text muted size="xs" weight="semibold">
+                    {engine}
+                  </Text>
+                <List label={engine}>
+                  {voices
+                    .filter((voice) => voice.engineLabel === engine)
+                    .map((voice) => (
+                      <ListItem key={voice.file} current={inUse(voice)}>
+                        <Row justify="between" align="center">
+                          <Row gap="xs" align="center">
+                            <Text size="sm" weight={inUse(voice) ? 'semibold' : 'regular'}>
+                              {voice.name}
+                            </Text>
+                            {inUse(voice) ? <Badge tone="accent">{m.inUse}</Badge> : null}
+                        {sampling(voice) ? <Badge tone="warning">{m.playing}</Badge> : null}
+                          </Row>
+                          <Row gap="xs" align="center">
+                          <IconButton
+                          icon={sampling(voice) ? 'stop' : 'play'}
+                          label={sampling(voice) ? m.stopSampleOf(voice.name) : m.playSampleOf(voice.name)}
+                          tooltip={sampling(voice) ? m.stopSample : m.playSample}
+                          variant="ghost"
+                          tone={sampling(voice) ? 'warning' : undefined}
+                          onPress={() =>
+                            void (sampling(voice) ? plugin.request('voice.stop') : plugin.request('voice.sample', voice)).then(apply)
+                          }
+                        />
+                          {inUse(voice) ? null : (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onPress={() => void plugin.request('voice.select', voice).then(apply)}
+                            >
+                              {m.use}
+                            </Button>
+                          )}
+                          </Row>
+                        </Row>
+                      </ListItem>
+                    ))}
+                </List>
+                </Stack>
+              ))}
+          </Stack>
+        </Tab>
+        <Tab value="celular" label={m.tabPhone}>
+          <Stack gap="md">
+            <Switch
+              label={m.streamToPhone}
+              checked={phone.enabled}
+              onChange={() => void plugin.request('voice.phone.toggle').then(apply)}
+            />
+            {phone.error ? <Text tone="danger">{m.streamFailed(phone.error)}</Text> : null}
+            {phone.url ? (
+              <Stack gap="xs">
+                <Row justify="between">
+                  <Text size="sm">{m.scanHint}</Text>
+                  <Badge tone={phone.listeners > 0 ? 'success' : 'neutral'}>
+                    {phone.listeners > 0 ? m.listening(phone.listeners) : m.nobodyListening}
+                  </Badge>
+                </Row>
+                <Code block>{qrText(phone.url, env.theme.colorScheme === 'dark')}</Code>
+                <Text size="sm">{m.browserHint}</Text>
+                <Code block>{phone.url}</Code>
+                <Row gap="xs" align="center">
+                  <Button icon="copy" size="sm" onPress={() => void copyPhoneUrl()}>
+                    {m.copy}
+                  </Button>
+                  <Button icon="refresh" size="sm" variant="ghost" onPress={() => void renewPhoneToken()}>
+                    {m.renewToken}
+                  </Button>
+                  {copied ? (
+                    <Text tone="accent" size="xs">
+                      {copied}
+                    </Text>
+                  ) : null}
+                </Row>
+                <Text muted size="xs">
+                  {m.phoneHelp}
+                </Text>
+              </Stack>
+            ) : null}
+          </Stack>
+        </Tab>
+      </Tabs>
+    </Stack>
+  )
+}

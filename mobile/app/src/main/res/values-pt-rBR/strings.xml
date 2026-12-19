@@ -1,0 +1,34 @@
+<resources>
+    <string name="tagline">Ouça neste celular as respostas do Orca.</string>
+
+    <string name="listen">Ouvir neste celular</string>
+    <string name="stop">Parar de ouvir</string>
+
+    <string name="status_needs_address_title">Falta conectar ao computador</string>
+    <string name="status_needs_address_detail">Leia abaixo o QR code que aparece no Orca do computador.</string>
+    <string name="status_stopped_title">Parado</string>
+    <string name="status_stopped_detail">As respostas estão saindo no computador.</string>
+    <string name="status_connecting_title">Conectando ao computador…</string>
+    <string name="status_connecting_detail">Isso leva alguns segundos.</string>
+    <string name="status_no_computer_title">Sem conexão com o computador</string>
+    <string name="status_no_computer_detail">Confira se o NetBird está ligado e se o Orca está aberto no computador.</string>
+    <string name="status_paused_title">Em pausa</string>
+    <string name="status_paused_detail">Outro aplicativo está usando o áudio. Volta sozinho quando ele terminar.</string>
+    <string name="status_ready_title">Pronto para ouvir</string>
+    <string name="status_ready_detail">A próxima resposta do Orca sai neste celular.</string>
+    <string name="status_speaking_title">Falando agora</string>
+    <string name="status_speaking_detail">A resposta do Orca está tocando neste celular.</string>
+
+    <string name="computer_section">Computador</string>
+    <string name="computer_paired">Conectado a %1$s</string>
+    <string name="change_address">Trocar de computador</string>
+    <string name="scan_help">No Orca do computador, abra o painel Orca Voice e a aba Celular. O QR code aparece lá.</string>
+    <string name="scan_qr">Ler QR code</string>
+    <string name="scan_not_recognized">Esse QR code não é do Orca Voice. Leia o que aparece na aba Celular do Orca.</string>
+    <string name="scan_failed">Não foi possível abrir o leitor de QR code. Tente de novo em alguns segundos.</string>
+    <string name="address_label">Endereço do computador</string>
+    <string name="address_help">Sem câmera? Copie o endereço na mesma aba e cole aqui.</string>
+    <string name="address_invalid">Esse endereço não está completo. Copie de novo no Orca.</string>
+    <string name="paste_address">Colar endereço</string>
+    <string name="save_address">Salvar</string>
+</resources>

@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name" translatable="false">Orca Voice</string>
+    <string name="tagline">Hear Orca\'s replies on this phone.</string>
+
+    <string name="listen">Listen on this phone</string>
+    <string name="stop">Stop listening</string>
+
+    <string name="status_needs_address_title">Not connected to a computer yet</string>
+    <string name="status_needs_address_detail">Scan the QR code shown in Orca on your computer, below.</string>
+    <string name="status_stopped_title">Stopped</string>
+    <string name="status_stopped_detail">Replies are playing on the computer.</string>
+    <string name="status_connecting_title">Connecting to the computer…</string>
+    <string name="status_connecting_detail">This takes a few seconds.</string>
+    <string name="status_no_computer_title">No connection to the computer</string>
+    <string name="status_no_computer_detail">Check that NetBird is on and that Orca is open on the computer.</string>
+    <string name="status_paused_title">Paused</string>
+    <string name="status_paused_detail">Another app is using the audio. It resumes by itself when that app is done.</string>
+    <string name="status_ready_title">Ready to listen</string>
+    <string name="status_ready_detail">Orca\'s next reply will play on this phone.</string>
+    <string name="status_speaking_title">Speaking now</string>
+    <string name="status_speaking_detail">Orca\'s reply is playing on this phone.</string>
+
+    <string name="computer_section">Computer</string>
+    <string name="computer_paired">Connected to %1$s</string>
+    <string name="change_address">Switch computer</string>
+    <string name="scan_help">In Orca on your computer, open the Orca Voice panel and the Phone tab. The QR code is shown there.</string>
+    <string name="scan_qr">Scan QR code</string>
+    <string name="scan_not_recognized">That QR code is not from Orca Voice. Scan the one on the Phone tab in Orca.</string>
+    <string name="scan_failed">Could not open the QR code scanner. Try again in a few seconds.</string>
+    <string name="address_label">Computer address</string>
+    <string name="address_help">No camera? Copy the address on the same tab and paste it here.</string>
+    <string name="address_invalid">That address is incomplete. Copy it again in Orca.</string>
+    <string name="paste_address">Paste address</string>
+    <string name="save_address">Save</string>
+</resources>

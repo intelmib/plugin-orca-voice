@@ -1,93 +1,104 @@
-# orca-voice-plugin
+# <img src="plugin/assets/orca-voice.png" width="48" alt=""> Orca Voice
 
+**English** · [Português (Brasil)](README.pt-BR.md) · [Illustrated user manual](docs/manual/manual.en.md)
 
+Orca Voice reads each reply aloud as soon as the agent finishes writing.
+Audio plays on your computer or phone, depending on where you sent the message from.
 
-## Getting started
+![Orca Voice reading an agent reply aloud on a laptop](docs/presentation/desktop.en.png)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Listen on Android
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Connect your computer and phone to NetBird, then use the Orca Voice app to scan
+the QR code in the plugin panel. Playback continues in the background and stops
+when you start dictating.
 
-## Add your files
+![QR code pairing and background playback on Android](docs/presentation/android.en.png)
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Repository layout
 
+```text
+plugin-orca-voice/
+├── plugin/     Orca plugin (the folder Orca installs)
+├── mobile/     Android app for listening to replies on your phone
+└── docs/       User manuals and presentation images in English and Portuguese
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/intelmib/orca-voice-plugin.git
-git branch -M main
-git push -uf origin main
+
+| Folder | Features | Status |
+|---|---|---|
+| `plugin/` | Orca Voice (`voice`) reads replies automatically, offers voice controls in the side panel and streams audio to your phone. | Working in development mode |
+| `mobile/` | The Android app pairs by QR code, plays audio in the background and stops playback when you dictate. | Working in debug builds |
+
+## Inside `plugin/`
+
+```text
+plugin/
+├── orca-plugin.json     Manifest for permissions, commands, status bar and settings
+└── src/
+    ├── worker.ts        Worker entry point for Orca events, speech and history
+    ├── panel.tsx        Side panel entry point
+    ├── protocol.ts      Message contract between the panel and worker
+    ├── i18n/            English and Portuguese translations
+    ├── speech/          Prepares replies for speech synthesis
+    └── phone/           Audio streaming server and pairing QR code
 ```
 
-## Integrate with your tools
+## How the components connect
 
-* [Set up project integrations](https://gitlab.com/intelmib/orca-voice-plugin/-/settings/integrations)
+- **Speech engine** — On Linux and Windows, the plugin downloads Piper and a
+  voice on first use. On macOS, it uses the system voice. To use your own
+  speech script, set `Voice script path`.
 
-## Collaborate with your team
+- **Phone connection** — The app communicates with the plugin exclusively
+  through the HTTP server in `plugin/src/phone/`. The [mobile README](mobile/README.md)
+  describes the protocol.
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+- **Orca store** — Orca supports plugins in repository subfolders through
+  `source.path`. The published package contains the `plugin/` folder.
 
-## Test and Deploy
+## Commands
 
-Use the built-in continuous integration in GitLab.
+```sh
+cd plugin
+orca plugin validate .
+orca plugin test .
+orca plugin check .
+orca plugin dev load .      # Requires approval. Run orca plugin dev unload . to remove it.
+orca plugin logs local.voice
+```
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+## Languages
 
-***
+English is the default. All `pt` locales use Portuguese.
 
-# Editing this README
+| Component | Translations |
+|---|---|
+| Panel, status bar and phone page | `plugin/src/i18n/en.ts` and `plugin/src/i18n/pt-BR.ts` |
+| Android app | `mobile/app/src/main/res/values/` and `values-pt-rBR/` |
+| Plugin name, commands and settings | English only. Orca does not translate the manifest. |
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## Security
 
-## Suggestions for a good README
+The audio stream carries the agent's replies. The following controls restrict access.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+- **Network access** — The server listens only on the NetBird address
+  (`100.64.0.0/10`). The port is unreachable over the local network or public
+  internet. NetBird encrypts the tunnel carrying the HTTP traffic.
 
-## Name
-Choose a self-explaining name for your project.
+- **Access code** — Each path starts with a random 128-bit code. The server
+  compares codes in constant time and returns the same response for an invalid
+  code as for a missing path.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+- **Pairing** — Keep the QR code and address private. Anyone with either can
+  listen over the tunnel. Select **Renew token** in the panel to invalidate
+  the previous address.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+- **Phone storage** — The app keeps the address in private storage and excludes
+  it from cloud backups and device transfers.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+- **Secrets** — Each installation generates its own access code and saves it
+  in plugin storage. The app's `.gitignore` excludes signing keys.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+The plugin runs as a `trusted-worker` with your user account's permissions.
+It downloads pinned versions of Piper and the voices, verifies their SHA-256
+checksums and runs your speech script if you configure one.
