@@ -3,7 +3,23 @@
   "id": "voice",
   "name": "Voice for Orca",
   "icon": "assets/icon.png",
-  "version": "0.1.3",
+  "cover": {
+    "path": "assets/cover.jpg",
+    "alt": "A laptop showing chat bubbles and a sound wave, with the headline Responses read aloud"
+  },
+  "screenshots": [
+    {
+      "path": "docs/presentation/desktop.en.jpg",
+      "alt": "A laptop showing chat bubbles and a sound wave, with the headline Responses read aloud",
+      "caption": "Replies are read aloud as soon as the agent finishes"
+    },
+    {
+      "path": "docs/presentation/android.en.jpg",
+      "alt": "An Android phone with the Voice for Orca logo and a pair of earbuds, with the headline Listen on Android",
+      "caption": "Pair by QR code and listen on your Android phone"
+    }
+  ],
+  "version": "0.1.4",
   "license": "MIT",
   "description": "Reads the agent's reply aloud when it finishes, on the computer or on your phone.",
   "engines": {
