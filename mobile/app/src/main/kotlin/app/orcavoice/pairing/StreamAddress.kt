@@ -2,7 +2,7 @@ package app.orcavoice.pairing
 
 import java.net.URI
 
-// Contrato servido por plugin/src/phone/phone-stream.ts.
+// Contrato servido por src/phone/phone-stream.ts.
 private const val STREAM_FILE = "stream.wav"
 private const val STATUS_FILE = "status.json"
 private const val STOP_FILE = "stop"

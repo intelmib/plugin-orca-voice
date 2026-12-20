@@ -1,4 +1,4 @@
-// Painel do Orca Voice: liga/desliga, para a fala e lista as leituras já feitas.
+// Painel do Voice for Orca: liga/desliga, para a fala e lista as leituras já feitas.
 import {
   atom,
   Badge,

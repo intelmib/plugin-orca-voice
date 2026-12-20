@@ -1,9 +1,9 @@
 {
   "manifestVersion": 2,
   "id": "voice",
-  "name": "Orca Voice",
+  "name": "Voice for Orca",
   "icon": "assets/icon.png",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "Reads the agent's reply aloud when it finishes, on the computer or on your phone.",
   "engines": {
@@ -41,7 +41,7 @@
     "panels": [
       {
         "id": "voice",
-        "title": "Orca Voice",
+        "title": "Voice for Orca",
         "icon": "play",
         "entry": "src/panel.tsx",
         "ui": "components"
@@ -50,19 +50,19 @@
     "commands": [
       {
         "id": "voice.open",
-        "title": "Orca Voice: Open panel"
+        "title": "Voice for Orca: Open panel"
       },
       {
         "id": "voice.toggle",
-        "title": "Orca Voice: Turn reading replies aloud on or off"
+        "title": "Voice for Orca: Turn reading replies aloud on or off"
       },
       {
         "id": "voice.stop",
-        "title": "Orca Voice: Stop speaking"
+        "title": "Voice for Orca: Stop speaking"
       },
       {
         "id": "voice.repeat",
-        "title": "Orca Voice: Repeat the last reading"
+        "title": "Voice for Orca: Repeat the last reading"
       }
     ],
     "statusBarItems": [
@@ -77,14 +77,14 @@
         "text": "Speaking · stop",
         "icon": "stop",
         "tone": "warning",
-        "tooltip": "Orca Voice is speaking: click to stop",
+        "tooltip": "Voice for Orca is speaking: click to stop",
         "command": "voice.stop"
       },
       {
         "id": "voice-repeat",
         "text": "Repeat",
         "icon": "refresh",
-        "tooltip": "Orca Voice: read the last reply again",
+        "tooltip": "Voice for Orca: read the last reply again",
         "command": "voice.repeat"
       }
     ],

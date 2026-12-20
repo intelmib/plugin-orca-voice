@@ -10,14 +10,14 @@ BG, MUTED, LIGHT, MARK = "#f4f5f7", "#9aa0aa", "#ffffff", "#e8590c"
 
 TEXTS = {
     "en": {
-        "agent": "Agent finishes a reply", "plugin": "Orca Voice plugin", "plugin_sub": "turns the text into speech",
-        "computer": "Computer speakers", "phone": "Phone (Orca Voice app)", "via": "NetBird tunnel",
+        "agent": "Agent finishes a reply", "plugin": "Voice for Orca plugin", "plugin_sub": "turns the text into speech",
+        "computer": "Computer speakers", "phone": "Phone (Voice for Orca app)", "via": "NetBird tunnel",
         "in_use_phone": ["Message sent with the", "phone screen on"], "locked_phone": ["Message sent with the", "phone locked"],
         "to_phone": ["The reply speaks", "on the phone"], "to_computer": ["The reply speaks", "on the computer"],
     },
     "pt-BR": {
-        "agent": "O agente termina a resposta", "plugin": "Plugin Orca Voice", "plugin_sub": "transforma o texto em fala",
-        "computer": "Alto-falante do computador", "phone": "Celular (app Orca Voice)", "via": "Túnel NetBird",
+        "agent": "O agente termina a resposta", "plugin": "Plugin Voice for Orca", "plugin_sub": "transforma o texto em fala",
+        "computer": "Alto-falante do computador", "phone": "Celular (app Voice for Orca)", "via": "Túnel NetBird",
         "in_use_phone": ["Mensagem enviada com a", "tela do celular ligada"], "locked_phone": ["Mensagem enviada com o", "celular bloqueado"],
         "to_phone": ["A resposta fala", "no celular"], "to_computer": ["A resposta fala", "no computador"],
     },

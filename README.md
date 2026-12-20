@@ -1,15 +1,15 @@
-# <img src="plugin/assets/orca-voice.png" width="48" alt=""> Orca Voice
+# <img src="assets/orca-voice.png" width="48" alt=""> Voice for Orca
 
 **English** · [Português (Brasil)](README.pt-BR.md) · [Illustrated user manual](docs/manual/manual.en.md)
 
-Orca Voice reads each reply aloud as soon as the agent finishes writing.
+Voice for Orca reads each reply aloud as soon as the agent finishes writing.
 Audio plays on your computer or phone, depending on where you sent the message from.
 
-![Orca Voice reading an agent reply aloud on a laptop](docs/presentation/desktop.en.png)
+![Voice for Orca reading an agent reply aloud on a laptop](docs/presentation/desktop.en.png)
 
 ## Listen on Android
 
-Connect your computer and phone to NetBird, then use the Orca Voice app to scan
+Connect your computer and phone to NetBird, then use the Voice for Orca app to scan
 the QR code in the plugin panel. Playback continues in the background and stops
 when you start dictating.
 
@@ -19,28 +19,29 @@ when you start dictating.
 
 ```text
 plugin-orca-voice/
-├── plugin/     Orca plugin (the folder Orca installs)
-├── mobile/     Android app for listening to replies on your phone
-└── docs/       User manuals and presentation images in English and Portuguese
+├── orca-plugin.json     Manifest for permissions, commands, status bar and settings
+├── src/                 Orca plugin source
+├── assets/              Plugin icon and logo
+├── mobile/              Android app for listening to replies on your phone
+└── docs/                User manuals and presentation images in English and Portuguese
 ```
 
 | Folder | Features | Status |
 |---|---|---|
-| `plugin/` | Orca Voice (`voice`) reads replies automatically, offers voice controls in the side panel and streams audio to your phone. | Working in development mode |
+| root, `src/` | Voice for Orca (`voice`) reads replies automatically, offers voice controls in the side panel and streams audio to your phone. | Working in development mode |
 | `mobile/` | The Android app pairs by QR code, plays audio in the background and stops playback when you dictate. | Working in debug builds |
 
-## Inside `plugin/`
+## Inside `src/`
 
 ```text
-plugin/
-├── orca-plugin.json     Manifest for permissions, commands, status bar and settings
-└── src/
-    ├── worker.ts        Worker entry point for Orca events, speech and history
-    ├── panel.tsx        Side panel entry point
-    ├── protocol.ts      Message contract between the panel and worker
-    ├── i18n/            English and Portuguese translations
-    ├── speech/          Prepares replies for speech synthesis
-    └── phone/           Audio streaming server and pairing QR code
+src/
+├── worker.ts        Worker entry point for Orca events, speech and history
+├── panel.tsx        Side panel entry point
+├── protocol.ts      Message contract between the panel and worker
+├── plugin-key.ts    Key Orca knows this plugin by, read from where it runs
+├── i18n/            English and Portuguese translations
+├── speech/          Prepares replies for speech synthesis
+└── phone/           Audio streaming server and pairing QR code
 ```
 
 ## How the components connect
@@ -50,16 +51,15 @@ plugin/
   speech script, set `Voice script path`.
 
 - **Phone connection** — The app communicates with the plugin exclusively
-  through the HTTP server in `plugin/src/phone/`. The [mobile README](mobile/README.md)
+  through the HTTP server in `src/phone/`. The [mobile README](mobile/README.md)
   describes the protocol.
 
-- **Orca store** — Orca supports plugins in repository subfolders through
-  `source.path`. The published package contains the `plugin/` folder.
+- **Orca store** — The community catalog requires `orca-plugin.json` at the
+  repository root, so the plugin lives there and the app and manuals sit beside it.
 
 ## Commands
 
 ```sh
-cd plugin
 orca plugin validate .
 orca plugin test .
 orca plugin check .
@@ -73,7 +73,7 @@ English is the default. All `pt` locales use Portuguese.
 
 | Component | Translations |
 |---|---|
-| Panel, status bar and phone page | `plugin/src/i18n/en.ts` and `plugin/src/i18n/pt-BR.ts` |
+| Panel, status bar and phone page | `src/i18n/en.ts` and `src/i18n/pt-BR.ts` |
 | Android app | `mobile/app/src/main/res/values/` and `values-pt-rBR/` |
 | Plugin name, commands and settings | English only. Orca does not translate the manifest. |
 

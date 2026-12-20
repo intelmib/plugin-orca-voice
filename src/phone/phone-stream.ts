@@ -1,4 +1,4 @@
-// "Rádio" do Orca Voice: um fluxo contínuo de áudio que o navegador do celular
+// "Rádio" do Voice for Orca: um fluxo contínuo de áudio que o navegador do celular
 // mantém tocando em segundo plano. Silêncio enquanto não há leitura; voz quando há.
 import { timingSafeEqual } from 'node:crypto'
 import { readFile } from 'node:fs/promises'

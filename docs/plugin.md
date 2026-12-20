@@ -1,4 +1,4 @@
-# Orca Voice (plugin Orca)
+# Voice for Orca (plugin Orca)
 
 Lê em voz alta a resposta do agente quando ela termina. O worker
 (`src/worker.ts`) ouve `agent.status.changed`; em `done`, pega o último texto
@@ -33,7 +33,7 @@ Opcional: a configuração `Voice script path` aponta um script de voz próprio
 - Celular (`src/phone/phone-stream.ts`): com `Transmitir para o celular`
   ligado, o plugin serve um fluxo WAV contínuo só no endereço do túnel
   NetBird (faixa `100.64.0.0/10`), porta `8335`, com código de acesso no endereço. O painel
-  mostra o QR code (`src/phone/qr-code.ts`) que o app Orca Voice lê para
+  mostra o QR code (`src/phone/qr-code.ts`) que o app Voice for Orca lê para
   parear. Precisa do NetBird no computador e no celular.
 - `Copiar` usa o comando do sistema: `xclip` (Linux X11), `pbcopy` (macOS) ou
   `clip` (Windows).

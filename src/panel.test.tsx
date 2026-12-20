@@ -34,7 +34,7 @@ test('exemplo de voz mostra Tocando e vira botão de parar', async () => {
     }
   })
   const view = await mount(panel, { host, locale: 'pt-BR' })
-  await view.select({ label: 'Seções do Orca Voice' }, 'vozes')
+  await view.select({ label: 'Seções do Voice for Orca' }, 'vozes')
   await view.press({ label: 'Ouvir exemplo de a' })
   assert.ok(view.find({ text: 'Tocando' }))
   await view.press({ label: 'Parar exemplo de a' })

@@ -22,9 +22,9 @@
     <string name="computer_section">Computador</string>
     <string name="computer_paired">Conectado a %1$s</string>
     <string name="change_address">Trocar de computador</string>
-    <string name="scan_help">No Orca do computador, abra o painel Orca Voice e a aba Celular. O QR code aparece lá.</string>
+    <string name="scan_help">No Orca do computador, abra o painel Voice for Orca e a aba Celular. O QR code aparece lá.</string>
     <string name="scan_qr">Ler QR code</string>
-    <string name="scan_not_recognized">Esse QR code não é do Orca Voice. Leia o que aparece na aba Celular do Orca.</string>
+    <string name="scan_not_recognized">Esse QR code não é do Voice for Orca. Leia o que aparece na aba Celular do Orca.</string>
     <string name="scan_failed">Não foi possível abrir o leitor de QR code. Tente de novo em alguns segundos.</string>
     <string name="address_label">Endereço do computador</string>
     <string name="address_help">Sem câmera? Copie o endereço na mesma aba e cole aqui.</string>

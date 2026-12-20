@@ -1,8 +1,8 @@
-# Orca Voice — User manual
+# Voice for Orca — User manual
 
 [Versão em português](manual.pt-BR.md)
 
-Orca Voice reads the agent's reply aloud when it finishes. The speech plays on
+Voice for Orca reads the agent's reply aloud when it finishes. The speech plays on
 the computer or on your phone, depending on where you sent the message from.
 
 ![Overview: the agent finishes a reply, the plugin turns the text into speech, and it plays on the computer or on the phone](images/en/overview.svg)
@@ -28,7 +28,7 @@ the computer or on your phone, depending on where you sent the message from.
 | To | You need |
 |---|---|
 | Listen on the computer | Orca 1.4.259 or newer |
-| Listen on the phone | An Android 9 or newer phone, the Orca Voice app, and NetBird on in both the computer and the phone |
+| Listen on the phone | An Android 9 or newer phone, the Voice for Orca app, and NetBird on in both the computer and the phone |
 
 No voice program has to be installed separately:
 

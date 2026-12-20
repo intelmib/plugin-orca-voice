@@ -1,16 +1,16 @@
-# <img src="plugin/assets/orca-voice.png" width="48" alt=""> Orca Voice
+# <img src="assets/orca-voice.png" width="48" alt=""> Voice for Orca
 
 [English](README.md) · **Português (Brasil)** · [Manual ilustrado](docs/manual/manual.pt-BR.md)
 
-O Orca Voice lê cada resposta em voz alta assim que o agente termina de escrever.
+O Voice for Orca lê cada resposta em voz alta assim que o agente termina de escrever.
 O áudio toca no computador ou no celular, dependendo de onde você enviou a mensagem.
 
-![Orca Voice lendo a resposta do agente no computador](docs/presentation/desktop.png)
+![Voice for Orca lendo a resposta do agente no computador](docs/presentation/desktop.png)
 
 ## Ouça no Android
 
 Com o computador e o celular conectados ao NetBird, escaneie o QR code do painel
-do plugin pelo aplicativo Orca Voice. O áudio continua em segundo plano e para
+do plugin pelo aplicativo Voice for Orca. O áudio continua em segundo plano e para
 quando você começa a ditar.
 
 ![Pareamento por QR code e reprodução em segundo plano no Android](docs/presentation/android.png)
@@ -19,28 +19,29 @@ quando você começa a ditar.
 
 ```text
 plugin-orca-voice/
-├── plugin/     plugin do Orca (é esta pasta que o Orca instala)
-├── mobile/     aplicativo Android que ouve as respostas no celular
-└── docs/       manuais e imagens de apresentação em português e inglês
+├── orca-plugin.json     manifesto: acessos, comandos, rodapé, configurações
+├── src/                 código do plugin do Orca
+├── assets/              ícone e logo do plugin
+├── mobile/              aplicativo Android que ouve as respostas no celular
+└── docs/                manuais e imagens de apresentação em português e inglês
 ```
 
 | Pasta | O que é | Estado |
 |---|---|---|
-| `plugin/` | Plugin Orca Voice (`voice`): leitura automática, painel, vozes e fluxo de áudio para o celular | Funcionando em modo de desenvolvimento |
-| `mobile/` | Aplicativo Android Orca Voice: pareia por QR code, toca o fluxo em segundo plano e cancela a fala quando você dita | Funcionando em build de depuração |
+| raiz, `src/` | Plugin Voice for Orca (`voice`): leitura automática, painel, vozes e fluxo de áudio para o celular | Funcionando em modo de desenvolvimento |
+| `mobile/` | Aplicativo Android Voice for Orca: pareia por QR code, toca o fluxo em segundo plano e cancela a fala quando você dita | Funcionando em build de depuração |
 
-## Dentro de `plugin/`
+## Dentro de `src/`
 
 ```text
-plugin/
-├── orca-plugin.json     manifesto: acessos, comandos, rodapé, configurações
-└── src/
-    ├── worker.ts        entrada do worker: eventos do Orca, fala, histórico
-    ├── panel.tsx        entrada do painel lateral
-    ├── protocol.ts      contrato painel <-> worker
-    ├── i18n/            catálogos de idioma (inglês e português)
-    ├── speech/          texto da resposta -> texto falável
-    └── phone/           servidor do fluxo de áudio para o celular e QR code de pareamento
+src/
+├── worker.ts        entrada do worker: eventos do Orca, fala, histórico
+├── panel.tsx        entrada do painel lateral
+├── protocol.ts      contrato painel <-> worker
+├── plugin-key.ts    chave pela qual o Orca conhece o plugin, lida de onde ele roda
+├── i18n/            catálogos de idioma (inglês e português)
+├── speech/          texto da resposta -> texto falável
+└── phone/           servidor do fluxo de áudio para o celular e QR code de pareamento
 ```
 
 ## Fronteiras
@@ -50,15 +51,14 @@ plugin/
   preferir aponta um script de voz próprio na configuração `Voice script path`.
 
 - **Plugin <-> celular:** o único contato é o servidor HTTP de
-  `plugin/src/phone/`. O contrato está descrito no [README do aplicativo](mobile/README.md).
+  `src/phone/`. O contrato está descrito no [README do aplicativo](mobile/README.md).
 
-- **Loja do Orca:** o Orca aceita plugin em subpasta do repositório
-  (`source.path`), então a pasta `plugin/` é a unidade publicada.
+- **Loja do Orca:** o catálogo da comunidade exige o `orca-plugin.json` na raiz
+  do repositório; por isso o plugin mora na raiz, com o aplicativo e os manuais ao lado.
 
 ## Comandos
 
 ```sh
-cd plugin
 orca plugin validate .
 orca plugin test .
 orca plugin check .
@@ -72,7 +72,7 @@ Inglês é o padrão; português vale para qualquer variante de `pt`.
 
 | Onde | Catálogo |
 |---|---|
-| Painel, rodapé e página do celular | `plugin/src/i18n/en.ts` e `plugin/src/i18n/pt-BR.ts` |
+| Painel, rodapé e página do celular | `src/i18n/en.ts` e `src/i18n/pt-BR.ts` |
 | Aplicativo Android | `mobile/app/src/main/res/values/` e `values-pt-rBR/` |
 | Manifesto do plugin (nome, comandos, configurações) | Só inglês: o Orca não traduz o manifesto |
 

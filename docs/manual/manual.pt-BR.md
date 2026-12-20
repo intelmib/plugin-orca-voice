@@ -1,8 +1,8 @@
-# Orca Voice — Manual de uso
+# Voice for Orca — Manual de uso
 
 [English version](manual.en.md)
 
-O Orca Voice lê em voz alta a resposta do agente quando ela termina. A fala sai
+O Voice for Orca lê em voz alta a resposta do agente quando ela termina. A fala sai
 no computador ou no celular, conforme de onde você enviou a mensagem.
 
 ![Visão geral: o agente termina a resposta, o plugin transforma o texto em fala e ela sai no computador ou no celular](images/pt-BR/overview.svg)
@@ -28,7 +28,7 @@ no computador ou no celular, conforme de onde você enviou a mensagem.
 | Para | Precisa de |
 |---|---|
 | Ouvir no computador | Orca 1.4.259 ou mais novo |
-| Ouvir no celular | Celular Android 9 ou mais novo, o app Orca Voice e o NetBird ligado no computador e no celular |
+| Ouvir no celular | Celular Android 9 ou mais novo, o app Voice for Orca e o NetBird ligado no computador e no celular |
 
 Nenhum programa de voz precisa ser instalado à parte:
 

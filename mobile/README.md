@@ -1,6 +1,6 @@
 # Aplicativo de celular
 
-Aplicativo Android do Orca Voice: pareia por QR code, toca o fluxo em segundo
+Aplicativo Android do Voice for Orca: pareia por QR code, toca o fluxo em segundo
 plano, avisa o computador que este celular está ouvindo e cancela a fala
 quando outro aplicativo toma o áudio (ditado, ligação).
 
@@ -42,7 +42,7 @@ não pede permissão de câmera ao app. Colar o endereço continua disponível.
 
 ## Contrato com o plugin
 
-Servido por `plugin/src/phone/phone-stream.ts`, só na interface do túnel
+Servido por `src/phone/phone-stream.ts`, só na interface do túnel
 NetBird do computador, porta `8335`. Todo caminho começa com o código de
 acesso; sem ele a resposta é 404.
 

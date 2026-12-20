@@ -3,23 +3,23 @@ import type { Messages } from './en'
 
 export const ptBR: Messages = {
   lang: 'pt-BR',
-  name: 'Orca Voice',
+  name: 'Voice for Orca',
   sample: (name) => `Olá, esta é a voz ${name}.`,
   status: {
     on: 'Voz ligada',
     off: 'Voz desligada',
-    tooltip: 'Orca Voice: clique para abrir o painel',
+    tooltip: 'Voice for Orca: clique para abrir o painel',
     speaking: 'Falando · parar',
-    speakingTooltip: 'O Orca Voice está falando: clique para parar',
+    speakingTooltip: 'O Voice for Orca está falando: clique para parar',
     repeat: 'Repetir',
-    repeatTooltip: 'Orca Voice: ler de novo a última resposta'
+    repeatTooltip: 'Voice for Orca: ler de novo a última resposta'
   },
   command: {
-    readingOn: 'Orca Voice: leitura ligada',
-    readingOff: 'Orca Voice: leitura desligada',
-    stopped: 'Orca Voice: fala interrompida',
-    repeating: 'Orca Voice: repetindo a última leitura',
-    nothingToRepeat: 'Orca Voice: nada para repetir ainda'
+    readingOn: 'Voice for Orca: leitura ligada',
+    readingOff: 'Voice for Orca: leitura desligada',
+    stopped: 'Voice for Orca: fala interrompida',
+    repeating: 'Voice for Orca: repetindo a última leitura',
+    nothingToRepeat: 'Voice for Orca: nada para repetir ainda'
   },
   error: {
     downloading: 'a voz ainda está sendo baixada',
@@ -44,7 +44,7 @@ export const ptBR: Messages = {
     enginePathPlaceholder: '/caminho/para/run.sh',
     readAloud: 'Ler respostas em voz alta',
     stopSpeaking: 'Parar a fala',
-    tabsLabel: 'Seções do Orca Voice',
+    tabsLabel: 'Seções do Voice for Orca',
     workspace: 'Espaço de Trabalho',
     project: 'Projeto',
     all: 'Todos',
@@ -69,7 +69,7 @@ export const ptBR: Messages = {
     use: 'Usar',
     streamToPhone: 'Transmitir para o celular',
     streamFailed: (reason) => `Não foi possível transmitir: ${reason}.`,
-    scanHint: 'No app Orca Voice do celular, toque em "Ler QR code" e aponte para cá:',
+    scanHint: 'No app Voice for Orca do celular, toque em "Ler QR code" e aponte para cá:',
     listening: (count) => `${count} ouvindo`,
     nobodyListening: 'Ninguém ouvindo',
     browserHint: 'Sem o app, abra este endereço no navegador do celular, com o NetBird ligado:',

@@ -1,23 +1,23 @@
 // English catalog. It is the reference: every other catalog must have the same keys.
 export const en = {
   lang: 'en',
-  name: 'Orca Voice',
+  name: 'Voice for Orca',
   sample: (name: string) => `Hello, this is the voice ${name}.`,
   status: {
     on: 'Voice on',
     off: 'Voice off',
-    tooltip: 'Orca Voice: click to open the panel',
+    tooltip: 'Voice for Orca: click to open the panel',
     speaking: 'Speaking · stop',
-    speakingTooltip: 'Orca Voice is speaking: click to stop',
+    speakingTooltip: 'Voice for Orca is speaking: click to stop',
     repeat: 'Repeat',
-    repeatTooltip: 'Orca Voice: read the last reply again'
+    repeatTooltip: 'Voice for Orca: read the last reply again'
   },
   command: {
-    readingOn: 'Orca Voice: reading on',
-    readingOff: 'Orca Voice: reading off',
-    stopped: 'Orca Voice: speech stopped',
-    repeating: 'Orca Voice: repeating the last reading',
-    nothingToRepeat: 'Orca Voice: nothing to repeat yet'
+    readingOn: 'Voice for Orca: reading on',
+    readingOff: 'Voice for Orca: reading off',
+    stopped: 'Voice for Orca: speech stopped',
+    repeating: 'Voice for Orca: repeating the last reading',
+    nothingToRepeat: 'Voice for Orca: nothing to repeat yet'
   },
   error: {
     downloading: 'the voice is still downloading',
@@ -42,7 +42,7 @@ export const en = {
     enginePathPlaceholder: '/path/to/run.sh',
     readAloud: 'Read replies aloud',
     stopSpeaking: 'Stop speaking',
-    tabsLabel: 'Orca Voice sections',
+    tabsLabel: 'Voice for Orca sections',
     workspace: 'Workspace',
     project: 'Project',
     all: 'All',
@@ -67,7 +67,7 @@ export const en = {
     use: 'Use',
     streamToPhone: 'Stream to the phone',
     streamFailed: (reason: string) => `Could not stream: ${reason}.`,
-    scanHint: 'In the Orca Voice app on your phone, tap "Scan QR code" and point it here:',
+    scanHint: 'In the Voice for Orca app on your phone, tap "Scan QR code" and point it here:',
     listening: (count: number) => `${count} listening`,
     nobodyListening: 'Nobody listening',
     browserHint: 'Without the app, open this address in the phone browser, with NetBird on:',

@@ -2,7 +2,7 @@ import { assert, test } from 'orca/testing'
 import { pluginKey } from './plugin-key'
 
 test('plugin carregado da pasta usa o publicador local', () => {
-  assert.equal(pluginKey('file:///home/dev/plugin-orca-voice/plugin/src/worker.ts'), 'local.voice')
+  assert.equal(pluginKey('file:///home/dev/plugin-orca-voice/src/worker.ts'), 'local.voice')
 })
 
 test('plugin instalado usa o publicador da pasta de instalação', () => {

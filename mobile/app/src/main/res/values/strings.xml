@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">Orca Voice</string>
+    <string name="app_name" translatable="false">Voice for Orca</string>
     <string name="tagline">Hear Orca\'s replies on this phone.</string>
 
     <string name="listen">Listen on this phone</string>
@@ -23,9 +23,9 @@
     <string name="computer_section">Computer</string>
     <string name="computer_paired">Connected to %1$s</string>
     <string name="change_address">Switch computer</string>
-    <string name="scan_help">In Orca on your computer, open the Orca Voice panel and the Phone tab. The QR code is shown there.</string>
+    <string name="scan_help">In Orca on your computer, open the Voice for Orca panel and the Phone tab. The QR code is shown there.</string>
     <string name="scan_qr">Scan QR code</string>
-    <string name="scan_not_recognized">That QR code is not from Orca Voice. Scan the one on the Phone tab in Orca.</string>
+    <string name="scan_not_recognized">That QR code is not from Voice for Orca. Scan the one on the Phone tab in Orca.</string>
     <string name="scan_failed">Could not open the QR code scanner. Try again in a few seconds.</string>
     <string name="address_label">Computer address</string>
     <string name="address_help">No camera? Copy the address on the same tab and paste it here.</string>
