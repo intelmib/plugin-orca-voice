@@ -58,8 +58,9 @@ const ORPHAN_MAX_AGE_MS = 10 * 60_000
 const HISTORY_MAX = 30
 // Quanto do texto de cada leitura vai para o painel.
 const PANEL_TEXT_MAX = 600
-// O painel abre pela CLI do Orca: a API de plugins não tem chamada para isso.
-const ORCA_CLI = 'orca'
+// O painel abre pela CLI do Orca: a API de plugins não tem chamada para isso. No Linux a CLI
+// se chama orca-ide; lá "orca" é o leitor de tela do GNOME.
+const ORCA_CLI = LINUX ? 'orca-ide' : 'orca'
 const PLUGIN_KEY = pluginKey(import.meta.url)
 const PANEL_ID = 'voice'
 const SETTING_ENABLED = 'enabled'
@@ -331,6 +332,7 @@ export default function activate(orca: OrcaWorkerApi) {
   orca.commands.register('voice.open', () => {
     const child = spawn(ORCA_CLI, ['plugin', 'open', PLUGIN_KEY, '--panel', PANEL_ID], { stdio: 'ignore' })
     child.on('error', (error) => orca.log(`não abriu o painel: ${error.message}`))
+    child.on('exit', (code) => code && orca.log(`não abriu o painel: ${ORCA_CLI} saiu com ${code}`))
   })
   orca.commands.register('voice.toggle', async () => {
     const enabled = await toggle()

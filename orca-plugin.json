@@ -19,7 +19,7 @@
       "caption": "Pair by QR code and listen on your Android phone"
     }
   ],
-  "version": "0.1.4",
+  "version": "0.1.5",
   "license": "MIT",
   "description": "Reads the agent's reply aloud when it finishes, on the computer or on your phone.",
   "engines": {
