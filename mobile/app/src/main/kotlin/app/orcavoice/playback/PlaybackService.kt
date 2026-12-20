@@ -36,6 +36,9 @@ private const val RESUME_AFTER_STALL_MS = 600
 /**
  * Toca o fluxo em segundo plano e avisa o computador, a cada [STATUS_POLL_MS], se este celular
  * está tocando de fato. O foco de áudio fica com o ExoPlayer, que pausa e retoma sozinho.
+ *
+ * Abrir o fluxo já toma o áudio do celular (e derruba um ditado em andamento), por isso só se abre
+ * depois de o computador responder ao aviso: sem resposta, o serviço fica só perguntando.
  */
 @androidx.annotation.OptIn(UnstableApi::class)
 class PlaybackService : MediaSessionService() {
@@ -44,10 +47,10 @@ class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
     private val main = Handler(Looper.getMainLooper())
     private val network = Executors.newSingleThreadExecutor()
+    private var computerReachable = false
 
     private val poll = object : Runnable {
         override fun run() {
-            connectIfWanted()
             reportToComputer()
             main.postDelayed(this, STATUS_POLL_MS)
         }
@@ -69,7 +72,7 @@ class PlaybackService : MediaSessionService() {
             .build()
         player.addListener(object : Player.Listener {
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-                if (playWhenReady) connectIfWanted() else disconnect()
+                if (playWhenReady) reportToComputer() else disconnect()
             }
 
             // Outro aplicativo tomou o áudio (ditado, ligação): a fala em andamento é cancelada no
@@ -89,7 +92,7 @@ class PlaybackService : MediaSessionService() {
     /** O fluxo é ao vivo: se caiu ou nunca abriu, abre de novo enquanto o usuário quiser ouvir. */
     private fun connectIfWanted() {
         val closed = player.playbackState == Player.STATE_IDLE || player.playbackState == Player.STATE_ENDED
-        if (player.playWhenReady && closed) openStream()
+        if (player.playWhenReady && closed && computerReachable) openStream()
     }
 
     private fun openStream() {
@@ -142,7 +145,12 @@ class PlaybackService : MediaSessionService() {
                     connection.disconnect()
                 }
             }.getOrDefault(ComputerStatus(reachable = false, speaking = false))
-            main.post { if (player.playWhenReady) session?.setSessionExtras(status.toBundle()) }
+            main.post {
+                computerReachable = status.reachable
+                if (!player.playWhenReady) return@post
+                session?.setSessionExtras(status.toBundle())
+                connectIfWanted()
+            }
         }
     }
 
