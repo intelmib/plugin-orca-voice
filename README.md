@@ -1,11 +1,11 @@
-# <img src="assets/orca-voice.png" width="48" alt=""> Voice for Orca
+# <img src="assets/icon.png" width="48" alt=""> Voice for Orca
 
 **English** · [Português (Brasil)](README.pt-BR.md) · [Illustrated user manual](docs/manual/manual.en.md)
 
 Voice for Orca reads each reply aloud as soon as the agent finishes writing.
 Audio plays on your computer or phone, depending on where you sent the message from.
 
-![Voice for Orca reading an agent reply aloud on a laptop](docs/presentation/desktop.en.png)
+![Voice for Orca reading an agent reply aloud on a laptop](docs/presentation/desktop.en.jpg)
 
 ## Listen on Android
 
@@ -13,7 +13,7 @@ Connect your computer and phone to NetBird, then use the Voice for Orca app to s
 the QR code in the plugin panel. Playback continues in the background and stops
 when you start dictating.
 
-![QR code pairing and background playback on Android](docs/presentation/android.en.png)
+![QR code pairing and background playback on Android](docs/presentation/android.en.jpg)
 
 ## Repository layout
 
