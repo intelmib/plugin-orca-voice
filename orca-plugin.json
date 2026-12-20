@@ -3,7 +3,7 @@
   "id": "voice",
   "name": "Voice for Orca",
   "icon": "assets/icon.png",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "MIT",
   "description": "Reads the agent's reply aloud when it finishes, on the computer or on your phone.",
   "engines": {

@@ -21,6 +21,14 @@ Código em `app/src/main/kotlin/app/orcavoice/`.
 
 ## Compilar e testar
 
+O `gradle/wrapper/gradle-wrapper.jar` não está no repositório: a loja do Orca
+recusa binário. Num clone novo, recrie-o uma vez com o Gradle instalado, na
+versão indicada em `gradle/wrapper/gradle-wrapper.properties`:
+
+```bash
+cd mobile && gradle wrapper --gradle-version <versão>
+```
+
 ```bash
 cd mobile && ANDROID_HOME=$HOME/Android/Sdk ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```

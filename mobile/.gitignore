@@ -8,3 +8,5 @@ keystore.properties
 *.p12
 *.pem
 google-services.json
+# O indexador da loja do Orca recusa binário no repositório; recrie com `gradle wrapper`.
+gradle/wrapper/gradle-wrapper.jar
