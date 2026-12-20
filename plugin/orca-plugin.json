@@ -4,6 +4,7 @@
   "name": "Orca Voice",
   "icon": "assets/icon.png",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Reads the agent's reply aloud when it finishes, on the computer or on your phone.",
   "engines": {
     "orca": ">=1.4.259"

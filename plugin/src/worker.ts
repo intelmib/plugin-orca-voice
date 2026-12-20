@@ -6,6 +6,7 @@ import { homedir, networkInterfaces } from 'node:os'
 import { join } from 'node:path'
 import type { OrcaWorkerApi } from 'orca/worker'
 import { DEFAULT_LOCALE, messagesFor } from './i18n'
+import { pluginKey } from './plugin-key'
 import { createPhoneStream } from './phone/phone-stream'
 import { installBuiltin, listBuiltinVoices, playCommand, synthCommand, unsupportedPlatform, type Command } from './speech/builtin-engine'
 import type { EngineState, VoiceChoice, VoiceEntry, VoiceOption, VoiceState, Workspace } from './protocol'
@@ -59,7 +60,7 @@ const HISTORY_MAX = 30
 const PANEL_TEXT_MAX = 600
 // O painel abre pela CLI do Orca: a API de plugins não tem chamada para isso.
 const ORCA_CLI = 'orca'
-const PLUGIN_KEY = 'local.voice'
+const PLUGIN_KEY = pluginKey(import.meta.url)
 const PANEL_ID = 'voice'
 const SETTING_ENABLED = 'enabled'
 const SETTING_PHONE = 'phoneStream'
