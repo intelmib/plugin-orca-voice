@@ -5,21 +5,21 @@
   "icon": "assets/icon.png",
   "cover": {
     "path": "assets/cover.jpg",
-    "alt": "A laptop showing chat bubbles and a sound wave, with the headline Responses read aloud"
+    "alt": "The Voice for Orca panel reading an agent reply aloud, with the reply marked as Speaking"
   },
   "screenshots": [
     {
-      "path": "docs/presentation/desktop.en.jpg",
-      "alt": "A laptop showing chat bubbles and a sound wave, with the headline Responses read aloud",
-      "caption": "Replies are read aloud as soon as the agent finishes"
+      "path": "docs/presentation/panel.en.jpg",
+      "alt": "Three views of the Voice for Orca panel: the list of readings, the voice picker and the phone pairing QR code",
+      "caption": "Readings, voices and phone pairing in the Orca sidebar"
     },
     {
-      "path": "docs/presentation/android.en.jpg",
-      "alt": "An Android phone with the Voice for Orca logo and a pair of earbuds, with the headline Listen on Android",
+      "path": "docs/presentation/app.en.jpg",
+      "alt": "Three screens of the Voice for Orca Android app: not connected, ready to listen and speaking",
       "caption": "Pair by QR code and listen on your Android phone"
     }
   ],
-  "version": "0.1.5",
+  "version": "0.1.6",
   "license": "MIT",
   "description": "Reads the agent's reply aloud when it finishes, on the computer or on your phone.",
   "engines": {

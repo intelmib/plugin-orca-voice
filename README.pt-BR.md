@@ -5,7 +5,7 @@
 O Voice for Orca lê cada resposta em voz alta assim que o agente termina de escrever.
 O áudio toca no computador ou no celular, dependendo de onde você enviou a mensagem.
 
-![Voice for Orca lendo a resposta do agente no computador](docs/presentation/desktop.jpg)
+<img src="docs/manual/images/pt-BR/panel.png" width="420" alt="Painel do Voice for Orca no Orca, lendo uma resposta em voz alta, com a lista de leituras anteriores">
 
 ## Ouça no Android
 
@@ -13,7 +13,10 @@ Com o computador e o celular conectados ao NetBird, escaneie o QR code do painel
 do plugin pelo aplicativo Voice for Orca. O áudio continua em segundo plano e para
 quando você começa a ditar.
 
-![Pareamento por QR code e reprodução em segundo plano no Android](docs/presentation/android.jpg)
+<img src="docs/manual/images/pt-BR/phone.png" width="360" alt="Aba Celular do painel do plugin com o QR code de pareamento"> <img src="docs/manual/images/pt-BR/listen.png" width="360" alt="Aplicativo Android do Voice for Orca conectado ao computador">
+
+As capturas usam dados de exemplo. Baixe o aplicativo Android (APK) na
+[página de versões](https://github.com/intelmib/plugin-orca-voice/releases).
 
 ## Mapa do repositório
 
