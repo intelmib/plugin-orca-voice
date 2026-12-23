@@ -37,6 +37,10 @@ export const ptBR: Messages = {
   },
   panel: {
     speaking: 'Falando',
+    speakingOnComputer: 'Falando no PC',
+    speakingOnPhone: 'Falando no celular',
+    switchToComputer: 'Mudar para o PC',
+    switchToPhone: 'Mudar para o celular',
     silent: 'Em silêncio',
     noVoice: (reason) => `Sem voz: ${reason}.`,
     downloadingVoice: 'Baixando a voz (primeiro uso, cerca de 90 MB)…',

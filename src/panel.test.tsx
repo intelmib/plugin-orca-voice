@@ -85,3 +85,24 @@ test('filtra leituras por worktree, projeto e busca sem misturar projetos', asyn
   assert.deepEqual(view.errors, [])
   await view.unmount()
 })
+
+test('mostra onde a fala sai e muda para o celular quando ele está ouvindo', async () => {
+  const base = { enabled: true, engine: { path: '/x/run.sh', installing: false, error: null }, voices: [], choice: { engine: 'piper', file: 'a.onnx' }, history: [] }
+  const phone = { enabled: true, url: null, listeners: 1, error: null }
+  const onComputer = { ...base, phone, speakingId: 'r1', speakingOn: 'computer' }
+  let switched = 0
+  const host = mockHost({
+    requests: {
+      'voice.locale': () => onComputer,
+      'voice.switch': () => (switched++, { ...onComputer, speakingOn: 'phone' })
+    }
+  })
+  const view = await mount(panel, { host, locale: 'pt-BR' })
+  assert.ok(view.find({ text: 'Falando no PC' }))
+  await view.press({ text: 'Mudar para o celular' })
+  assert.equal(switched, 1)
+  assert.ok(view.find({ text: 'Falando no celular' }))
+  assert.ok(view.find({ text: 'Mudar para o PC' }))
+  assert.deepEqual(view.errors, [])
+  await view.unmount()
+})

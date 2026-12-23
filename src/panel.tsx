@@ -35,7 +35,7 @@ const t = () => messagesFor(env.locale).panel
 
 const scope = atom('all')
 const query = atom('')
-const state = atom<VoiceState>({ focused: null, enabled: false, engine: { path: '', installing: false, error: null }, speakingId: null, history: [], voices: [], choice: { engine: '', file: '' }, phone: { enabled: false, url: null, listeners: 0, error: null } })
+const state = atom<VoiceState>({ focused: null, enabled: false, engine: { path: '', installing: false, error: null }, speakingId: null, speakingOn: null, history: [], voices: [], choice: { engine: '', file: '' }, phone: { enabled: false, url: null, listeners: 0, error: null } })
 /** Aviso logo abaixo do endereço do celular: copiado ou erro. */
 const copyNotice = atom('')
 
@@ -78,7 +78,7 @@ export function setup(ctx: PanelContext): void {
 }
 
 export default function Panel() {
-  const { enabled, engine, speakingId, history, focused, voices, choice, phone } = read(state)
+  const { enabled, engine, speakingId, speakingOn, history, focused, voices, choice, phone } = read(state)
   const inUse = (voice: VoiceOption) => choice.engine === voice.engine && choice.file === voice.file
   // O worker identifica a fala de um exemplo como `sample:<motor>:<arquivo>`.
   const sampling = (voice: VoiceOption) => speakingId === `sample:${voice.engine}:${voice.file}`
@@ -86,6 +86,7 @@ export default function Panel() {
   const message = read(notice)
   const copied = read(copyNotice)
   const m = t()
+  const onPhone = speakingOn === 'phone'
   const selected = read(scope)
   const search = read(query).trim().toLowerCase()
   const readings = history.filter(({ workspace, agent, title, text }) => {
@@ -95,12 +96,30 @@ export default function Panel() {
   })
   return (
     <Stack gap="md">
-      <Row justify="between">
-        <Row align="center" gap="sm">
-          <Image src="assets/icon.png" alt="" size="xs" fit="contain" />
-          <Heading>{messagesFor(env.locale).name}</Heading>
-        </Row>
-        {speakingId ? <Badge tone="warning">{m.speaking}</Badge> : <Badge>{m.silent}</Badge>}
+      <Row align="center" gap="sm">
+        <Image src="assets/icon.png" alt="" size="xs" fit="contain" />
+        <Heading>{messagesFor(env.locale).name}</Heading>
+      </Row>
+      <Row align="center" gap="xs" wrap>
+        {speakingId ? <Badge tone="warning">{onPhone ? m.speakingOnPhone : m.speakingOnComputer}</Badge> : <Badge>{m.silent}</Badge>}
+        <Button
+          icon="stop"
+          size="sm"
+          disabled={!speakingId}
+          onPress={() => void plugin.request('voice.stop').then(apply)}
+        >
+          {m.stopSpeaking}
+        </Button>
+        {/* Para o celular só dá para mudar com ele ouvindo. */}
+        <Button
+          icon="refresh"
+          size="sm"
+          variant="ghost"
+          disabled={!speakingId || (!onPhone && phone.listeners === 0)}
+          onPress={() => void plugin.request('voice.switch').then(apply)}
+        >
+          {onPhone ? m.switchToComputer : m.switchToPhone}
+        </Button>
       </Row>
       {engine.installing ? (
         <Text muted>{m.downloadingVoice}</Text>
@@ -122,13 +141,6 @@ export default function Panel() {
         checked={enabled}
         onChange={() => void plugin.request('voice.toggle').then(apply)}
       />
-      <Button
-        icon="stop"
-        disabled={!speakingId}
-        onPress={() => void plugin.request('voice.stop').then(apply)}
-      >
-        {m.stopSpeaking}
-      </Button>
       <Tabs label={m.tabsLabel} defaultValue="leituras">
         <Tab value="leituras" label={m.tabReadings}>
           <Stack gap="md">

@@ -60,7 +60,7 @@ Quando o aviso some, a voz está pronta.
 
 Abra o painel pelo item **Voz ligada** / **Voz desligada** no rodapé do Orca.
 
-Ative **Ler respostas em voz alta** e envie uma mensagem ao agente. Quando ele terminar, o painel indica **Falando**. Clique em **Parar a fala** para interromper apenas a leitura atual.
+Ative **Ler respostas em voz alta** e envie uma mensagem ao agente. Quando ele terminar, o painel indica **Falando no PC** ou **Falando no celular**. Clique em **Parar a fala** para interromper apenas a leitura atual, ou em **Mudar para o celular** / **Mudar para o PC** para recomeçá-la no outro lugar; a troca vale só para essa leitura.
 
 ![Leituras com a worktree jardim/primavera, a conversa Calendário da horta e os controles de áudio](images/pt-BR/panel.png)
 

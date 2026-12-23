@@ -35,6 +35,10 @@ export const en = {
   },
   panel: {
     speaking: 'Speaking',
+    speakingOnComputer: 'Speaking on computer',
+    speakingOnPhone: 'Speaking on phone',
+    switchToComputer: 'Switch to computer',
+    switchToPhone: 'Switch to phone',
     silent: 'Silent',
     noVoice: (reason: string) => `No voice: ${reason}.`,
     downloadingVoice: 'Downloading the voice (first use, about 90 MB)…',

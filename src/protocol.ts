@@ -9,6 +9,8 @@ export type VoiceEntry = { id: string; at: number; text: string; agent?: string 
 export type VoiceOption = { engine: string; engineLabel: string; file: string; name: string }
 export type VoiceChoice = { engine: string; file: string }
 /** Fluxo de áudio para o celular; `url` só existe com o fluxo no ar. */
+/** Onde uma fala sai: no alto-falante do computador ou no celular que está ouvindo. */
+export type Output = 'computer' | 'phone'
 export type PhoneState = { enabled: boolean; url: string | null; listeners: number; error: string | null }
 /**
  * Motor de voz: `path` é o script configurado (vazio = voz embutida), `installing` avisa que a
@@ -19,6 +21,8 @@ export type VoiceState = {
   enabled: boolean
   engine: EngineState
   speakingId: string | null
+  /** Onde a fala em andamento está saindo; `null` em silêncio. */
+  speakingOn: Output | null
   focused: Workspace | null
   history: VoiceEntry[]
   voices: VoiceOption[]
@@ -33,6 +37,8 @@ declare module 'orca' {
     'voice.locale': { input: { locale: string }; output: VoiceState }
     'voice.toggle': { output: VoiceState }
     'voice.stop': { output: VoiceState }
+    /** Recomeça a fala em andamento no outro lugar (computador ou celular); vale só para ela. */
+    'voice.switch': { output: VoiceState }
     /** Liga ou desliga o fluxo de áudio para o celular. */
     'voice.phone.toggle': { output: VoiceState }
     /** Troca o código de acesso do fluxo; o endereço anterior deixa de funcionar. */

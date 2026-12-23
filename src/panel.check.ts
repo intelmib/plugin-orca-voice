@@ -11,6 +11,7 @@ const state = (speakingId: string | null): VoiceState => ({
   enabled: true,
   engine: { path: '', installing: false, error: null },
   speakingId,
+  speakingOn: speakingId ? 'computer' : null,
   focused: garden,
   voices,
   choice: { engine: 'piper', file: 'robin.onnx' },

@@ -9,7 +9,7 @@ import { DEFAULT_LOCALE, messagesFor } from './i18n'
 import { pluginKey } from './plugin-key'
 import { createPhoneStream } from './phone/phone-stream'
 import { installBuiltin, listBuiltinVoices, playCommand, synthCommand, unsupportedPlatform, type Command } from './speech/builtin-engine'
-import type { EngineState, VoiceChoice, VoiceEntry, VoiceOption, VoiceState, Workspace } from './protocol'
+import type { EngineState, Output, VoiceChoice, VoiceEntry, VoiceOption, VoiceState, Workspace } from './protocol'
 import { lastAssistantReply, mainAgentState, markdownToSpeech } from './speech/speech-text'
 
 // Motor de voz: sem nada configurado, a voz embutida (src/speech/builtin-engine.ts). Com um
@@ -100,6 +100,9 @@ export default function activate(orca: OrcaWorkerApi) {
   let speaking: ChildProcess | null = null
   let speakingId: string | null = null
   let speakingSession: string | null = null
+  let speakingOn: Output | null = null
+  // Como a fala em andamento foi pedida, para recomeçá-la no outro lugar.
+  let current: { id: string; sessionId: string | null; text: string; voice: VoiceChoice; wavOut?: string } | null = null
   let history: Reading[] = []
   let focused: Workspace | null = null
   const workspaceInfo = ({ id, name, projectId }: { id: string; name: string; projectId?: string | null }): Workspace =>
@@ -197,6 +200,7 @@ export default function activate(orca: OrcaWorkerApi) {
     enabled: await isEnabled(),
     engine: await engine(),
     speakingId,
+    speakingOn,
     phone: { enabled: (await orca.settings.get(SETTING_PHONE)) === true, url: phoneUrl, listeners: stream.listeners(), error: phoneError },
     voices: await voices(),
     choice,
@@ -234,6 +238,8 @@ export default function activate(orca: OrcaWorkerApi) {
     speaking = null
     speakingId = null
     speakingSession = null
+    speakingOn = null
+    current = null
     turn++
     stream.clear()
   }
@@ -261,12 +267,13 @@ export default function activate(orca: OrcaWorkerApi) {
     if (child.pid) writeFileSync(SPEAKING_PID_FILE, String(child.pid))
   }
 
-  /** Fala `text`; `wavOut` guarda o áudio e `voice` troca a voz só nesta fala. */
-  const play = async (id: string, sessionId: string | null, text: string, voice: VoiceChoice, wavOut?: string) => {
+  /** Fala `text`; `wavOut` guarda o áudio, `voice` troca a voz só nesta fala e `output` escolhe onde ela sai. */
+  const play = async (id: string, sessionId: string | null, text: string, voice: VoiceChoice, wavOut?: string, output?: Output) => {
     const { path, error } = await engine()
     if (error) throw new Error(error)
-    // Mensagem vinda do celular e ele ouvindo: o áudio vai para ele em vez do alto-falante do computador.
-    const toPhone = sentFromPhone && stream.listeners() > 0
+    // Sem escolha de quem pediu: mensagem vinda do celular e ele ouvindo, o áudio vai para ele em vez
+    // do alto-falante do computador.
+    const toPhone = output ? output === 'phone' : sentFromPhone && stream.listeners() > 0
     const wav = wavOut ?? join(AUDIO_DIR, 'sample.wav')
     const player = path || toPhone ? null : playCommand(wav)
     if (!path && !toPhone && !player) throw new Error(t.error.noPlayer)
@@ -295,6 +302,8 @@ export default function activate(orca: OrcaWorkerApi) {
     }
     speakingId = id
     speakingSession = sessionId
+    speakingOn = toPhone ? 'phone' : 'computer'
+    current = { id, sessionId, text, voice, wavOut }
   }
 
   const installed = async ({ engine, file }: VoiceChoice) =>
@@ -365,6 +374,15 @@ export default function activate(orca: OrcaWorkerApi) {
   })
   orca.panels.handle('voice.stop', () => {
     stop()
+    return publish()
+  })
+  orca.panels.handle('voice.switch', async () => {
+    const output: Output = speakingOn === 'phone' ? 'computer' : 'phone'
+    // Sem ninguém ouvindo no celular não há para onde mudar: a fala segue onde está.
+    if (current && (output === 'computer' || stream.listeners() > 0)) {
+      const { id, sessionId, text, voice, wavOut } = current
+      await play(id, sessionId, text, voice, wavOut, output)
+    }
     return publish()
   })
   orca.panels.handle('voice.phone.toggle', async () => {

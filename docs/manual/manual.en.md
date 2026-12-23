@@ -60,7 +60,7 @@ When the notice goes away, the voice is ready.
 
 Open the panel from the **Voice on** / **Voice off** item in Orca's status bar.
 
-Turn on **Read replies aloud** and send a message to the agent. When the reply is complete, the panel shows **Speaking**. Select **Stop speaking** to interrupt just the current reading.
+Turn on **Read replies aloud** and send a message to the agent. When the reply is complete, the panel shows **Speaking on computer** or **Speaking on phone**. Select **Stop speaking** to interrupt just the current reading, or **Switch to phone** / **Switch to computer** to restart it in the other place; the switch applies to that reading only.
 
 ![Readings showing the garden/spring worktree, the Garden calendar conversation and playback controls](images/en/panel.png)
 
