@@ -91,7 +91,9 @@ Abra **Vozes** e procure a indicação **Em uso**. A lista varia conforme o sist
 2. Clique em **Usar** para escolher a voz das próximas leituras.
 3. Confira se **Em uso** aparece ao lado da voz escolhida.
 
-No Linux e no Windows, a parte **Para baixar** lista mais vozes em português e inglês. Clique em **Baixar** e, quando terminar, a voz passa para a lista de cima.
+A lista começa no idioma do Orca. Para ver vozes de outro, troque em **Idioma das vozes**.
+
+No Linux e no Windows, a parte **Para baixar** lista mais vozes. Clique em **Baixar** e, quando terminar, a voz passa para a lista de cima.
 
 ## 5. Ouvir no celular
 

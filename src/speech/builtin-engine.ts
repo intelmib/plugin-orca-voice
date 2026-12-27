@@ -1,5 +1,6 @@
 // Voz embutida do plugin, usada quando nenhum script de voz está configurado.
-// Linux e Windows: o Piper e uma voz são baixados uma vez para a pasta de dados do plugin.
+// Linux e Windows: o Piper e uma voz são baixados uma vez para a pasta de dados do plugin;
+// as outras vozes, só a pedido.
 // macOS: a voz do próprio sistema (`say`).
 import { execFile, execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -10,6 +11,7 @@ import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { promisify } from 'node:util'
 import type { VoiceChoice, VoiceOption } from '../protocol'
+import { languageOf } from './language'
 import { PIPER_PACKAGES, PIPER_VERSION, type Download } from './piper-packages'
 import { VOICE_CATALOG } from './voice-catalog'
 
@@ -30,14 +32,19 @@ const PIPER_READY = join(PIPER_DIR, 'installed')
 const PIPER_VOICE_EXT = '.onnx'
 const PIPER_CONFIG_EXT = '.onnx.json'
 const VOICES_REVISION = 'https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6'
-// Voz baixada sozinha no primeiro uso, por idioma da interface; as outras do catálogo, só a pedido.
-const DEFAULT_VOICES: Record<string, string> = { pt: 'pt_BR-faber-medium', en: 'en_US-lessac-medium' }
+// Voz baixada sozinha no primeiro uso, por idioma da interface; as outras, só a pedido. Idioma do
+// catálogo que não está aqui usa a primeira voz dele de qualidade `medium`.
+const DEFAULT_VOICES: Record<string, string> = {
+  de: 'de_DE-thorsten-medium',
+  en: 'en_US-lessac-medium',
+  es: 'es_ES-davefx-medium',
+  fr: 'fr_FR-siwis-medium',
+  pt: 'pt_BR-faber-medium'
+}
 const DEFAULT_VOICE_LANGUAGE = 'en'
 
 const PIPER_ENGINE = 'piper'
 const MACOS_ENGINE = 'say'
-// Idiomas das vozes do macOS mostradas no painel (os mesmos da interface do plugin).
-const MACOS_VOICE_LANGUAGES = /^(en|pt)_/
 // Mesmo formato do Piper e do fluxo para o celular: PCM 16 bits, 22050 Hz.
 const MACOS_WAV_FORMAT = '--data-format=LEI16@22050'
 // Tocadores de .wav do Linux, por ordem de preferência; vale o primeiro instalado.
@@ -126,7 +133,11 @@ export async function installVoice(name: string): Promise<void> {
   })
 }
 
-const defaultVoiceName = (lang: string) => DEFAULT_VOICES[lang.split('-')[0]] ?? DEFAULT_VOICES[DEFAULT_VOICE_LANGUAGE]
+function defaultVoiceName(lang: string): string {
+  const language = languageOf(lang)
+  const inLanguage = Object.keys(VOICE_CATALOG).filter((name) => languageOf(name) === language)
+  return DEFAULT_VOICES[language] ?? inLanguage.find((name) => name.endsWith('-medium')) ?? inLanguage[0] ?? DEFAULT_VOICES[DEFAULT_VOICE_LANGUAGE]
+}
 
 /** Voz embutida padrão do idioma `lang`. */
 export const defaultVoice = (lang: string): VoiceChoice => ({ engine: PIPER_ENGINE, file: defaultVoiceName(lang) + PIPER_VOICE_EXT })
@@ -137,20 +148,18 @@ export async function installBuiltin(lang: string): Promise<void> {
 }
 
 /** Vozes do catálogo que ainda não estão instaladas; nenhuma onde o Piper não roda. */
-export function listDownloadableVoices(): { name: string; bytes: number }[] {
+export function listDownloadableVoices(): { name: string; language: string; bytes: number }[] {
   if (!PIPER_PACKAGES[PLATFORM]) return []
   return Object.entries(VOICE_CATALOG)
     .filter(([name]) => !existsSync(join(VOICES_DIR, name + PIPER_VOICE_EXT)))
-    .map(([name, { bytes }]) => ({ name, bytes }))
+    .map(([name, { bytes }]) => ({ name, language: languageOf(name), bytes }))
 }
 
 /** Linhas de `say -v ?`: `Nome   idioma_REGIÃO   # frase de exemplo`. */
 export function parseMacosVoices(listing: string): VoiceOption[] {
   return listing.split('\n').flatMap((line) => {
     const [, name, locale] = /^(.+?)\s+([a-z]{2}_\w+)\s+#/.exec(line) ?? []
-    return name && MACOS_VOICE_LANGUAGES.test(locale)
-      ? [{ engine: MACOS_ENGINE, engineLabel: 'macOS', file: name, name: `${name} (${locale})` }]
-      : []
+    return name ? [{ engine: MACOS_ENGINE, engineLabel: 'macOS', file: name, name: `${name} (${locale})`, language: languageOf(locale) }] : []
   })
 }
 
@@ -162,7 +171,7 @@ export function listBuiltinVoices(): VoiceOption[] {
   return readdirSync(VOICES_DIR)
     .filter((file) => file.endsWith(PIPER_VOICE_EXT))
     .sort()
-    .map((file) => ({ engine: PIPER_ENGINE, engineLabel: 'Piper', file, name: file.slice(0, -PIPER_VOICE_EXT.length) }))
+    .map((file) => ({ engine: PIPER_ENGINE, engineLabel: 'Piper', file, name: file.slice(0, -PIPER_VOICE_EXT.length), language: languageOf(file) }))
 }
 
 /** Comando que lê o texto da entrada padrão e grava a fala em `wav`. */

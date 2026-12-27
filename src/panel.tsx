@@ -18,6 +18,7 @@ import {
   RadioGroup,
   RelativeTime,
   Row,
+  Select,
   set,
   Stack,
   Switch,
@@ -27,6 +28,7 @@ import {
   type PanelContext
 } from 'orca'
 import { messagesFor } from './i18n'
+import { languageOf } from './speech/language'
 import { qrText } from './phone/qr-code'
 import type { VoiceOption, VoiceState } from './protocol'
 
@@ -35,9 +37,9 @@ const t = () => messagesFor(env.locale).panel
 
 const scope = atom('all')
 const query = atom('')
+/** Idioma das vozes mostradas; vazio = o da interface do Orca. */
+const voiceLanguage = atom('')
 const state = atom<VoiceState>({ focused: null, enabled: false, engine: { path: '', installing: false, error: null }, speakingId: null, speakingOn: null, history: [], voices: [], downloadable: [], choice: { engine: '', file: '' }, phone: { enabled: false, url: null, listeners: 0, error: null } })
-// Idiomas do catálogo de vozes, na ordem em que aparecem; o nome da voz começa pelo idioma.
-const CATALOG_LANGUAGES = ['pt', 'en'] as const
 const BYTES_PER_MB = 1_000_000
 /** Aviso logo abaixo do endereço do celular: copiado ou erro. */
 const copyNotice = atom('')
@@ -63,6 +65,18 @@ async function renewPhoneToken(): Promise<void> {
 // Resultado do último download, mostrado no cartão da leitura baixada.
 const notice = atom<{ id: string; text: string } | null>(null)
 
+/** Nome do idioma na língua da interface. */
+function languageName(code: string): string {
+  const name = new Intl.DisplayNames([env.locale], { type: 'language' }).of(code) ?? code
+  return name.charAt(0).toLocaleUpperCase(env.locale) + name.slice(1)
+}
+
+/** Idioma da interface, se houver voz nele; senão inglês, o mesmo da voz padrão. */
+function interfaceLanguage(available: string[]): string {
+  const code = languageOf(env.locale)
+  return available.includes(code) ? code : 'en'
+}
+
 const apply = (next: VoiceState) => set(state, next)
 
 async function download(id: string): Promise<void> {
@@ -85,7 +99,15 @@ export default function Panel() {
   const inUse = (voice: VoiceOption) => choice.engine === voice.engine && choice.file === voice.file
   // O worker identifica a fala de um exemplo como `sample:<motor>:<arquivo>`.
   const sampling = (voice: VoiceOption) => speakingId === `sample:${voice.engine}:${voice.file}`
-  const engines = [...new Set(voices.map((voice) => voice.engineLabel))]
+  const languages = [...new Set([...voices.map((voice) => voice.language), ...downloadable.map((voice) => voice.language)])]
+    .filter((code) => code !== null)
+    .map((value) => ({ value, label: languageName(value) }))
+    .sort((a, b) => a.label.localeCompare(b.label, env.locale))
+  const language = read(voiceLanguage) || interfaceLanguage(languages.map(({ value }) => value))
+  // A voz em uso aparece sempre, mesmo sendo de outro idioma.
+  const shown = voices.filter((voice) => inUse(voice) || voice.language === null || voice.language === language)
+  const engines = [...new Set(shown.map((voice) => voice.engineLabel))]
+  const toDownload = downloadable.filter((voice) => voice.language === language)
   const message = read(notice)
   const copied = read(copyNotice)
   const m = t()
@@ -200,13 +222,16 @@ export default function Panel() {
         </Tab>
         <Tab value="vozes" label={m.tabVoices}>
           <Stack gap="md">
+              {languages.length > 1 ? (
+                <Select label={m.voiceLanguage} value={language} options={languages} onChange={(value) => set(voiceLanguage, value)} />
+              ) : null}
               {engines.map((engine) => (
                 <Stack key={engine} gap="xs">
                   <Text muted size="xs" weight="semibold">
                     {engine}
                   </Text>
                 <List label={engine}>
-                  {voices
+                  {shown
                     .filter((voice) => voice.engineLabel === engine)
                     .map((voice) => (
                       <ListItem key={voice.file} current={inUse(voice)}>
@@ -245,18 +270,13 @@ export default function Panel() {
                 </List>
                 </Stack>
               ))}
-              {CATALOG_LANGUAGES.map((language) => ({
-                language,
-                items: downloadable.filter((voice) => voice.name.startsWith(`${language}_`))
-              }))
-                .filter(({ items }) => items.length > 0)
-                .map(({ language, items }) => (
-                  <Stack key={language} gap="xs">
+              {toDownload.length > 0 ? (
+                  <Stack gap="xs">
                     <Text muted size="xs" weight="semibold">
-                      {m.downloadableIn[language]}
+                      {m.toDownload}
                     </Text>
-                    <List label={m.downloadableIn[language]}>
-                      {items.map((voice) => (
+                    <List label={m.toDownload}>
+                      {toDownload.map((voice) => (
                         <ListItem key={voice.name}>
                           <Row justify="between" align="center">
                             <Text size="sm">{voice.name}</Text>
@@ -283,7 +303,7 @@ export default function Panel() {
                       ))}
                     </List>
                   </Stack>
-                ))}
+              ) : null}
           </Stack>
         </Tab>
         <Tab value="celular" label={m.tabPhone}>

@@ -9,6 +9,8 @@ import { DEFAULT_LOCALE, messagesFor } from './i18n'
 import { pluginKey } from './plugin-key'
 import { createPhoneStream } from './phone/phone-stream'
 import { defaultVoice, installBuiltin, installVoice, listBuiltinVoices, listDownloadableVoices, playCommand, synthCommand, unsupportedPlatform, type Command } from './speech/builtin-engine'
+import { languageOf, voiceLanguage } from './speech/language'
+import { sampleText } from './speech/voice-samples'
 import type { DownloadableVoice, EngineState, Output, VoiceChoice, VoiceEntry, VoiceOption, VoiceState, Workspace } from './protocol'
 import { lastAssistantReply, mainAgentState, markdownToSpeech } from './speech/speech-text'
 
@@ -25,11 +27,8 @@ const ENGINES = [
   { id: 'piper', label: 'Piper', dir: join(homedir(), '.local/share/piper/voices'), ext: '.onnx', env: 'PIPER_VOICE' },
   { id: 'kokoro', label: 'Kokoro', dir: join(homedir(), '.local/share/kokoro/voices'), ext: '.bin', env: 'KOKORO_VOICE' }
 ]
-// Voz usada enquanto nada foi escolhido no painel (a mesma padrão do run.sh).
+// Voz do script próprio enquanto nada foi escolhido no painel (a mesma padrão do run.sh).
 const DEFAULT_CHOICE: VoiceChoice = { engine: 'piper', file: 'pt_BR-faber-medium.onnx' }
-// Vozes em português (Piper `pt_BR-…`, Kokoro `pf_…`/`pm_…`): o exemplo é falado na língua da voz.
-const PORTUGUESE_VOICE = /^(pt[_-]|p[fm]_)/i
-const sampleText = (voice: VoiceOption) => messagesFor(PORTUGUESE_VOICE.test(voice.file) ? 'pt' : 'en').sample(voice.name)
 const SAMPLE_ID_PREFIX = 'sample:'
 // Fluxo para o celular: só no endereço do túnel NetBird, com um código no endereço. O túnel é
 // reconhecido pela faixa 100.64.0.0/10, porque o nome da interface muda de um sistema para outro.
@@ -107,7 +106,8 @@ export default function activate(orca: OrcaWorkerApi) {
   let focused: Workspace | null = null
   const workspaceInfo = ({ id, name, projectId }: { id: string; name: string; projectId?: string | null }): Workspace =>
     ({ id, name, projectId: projectId ?? null })
-  let choice = DEFAULT_CHOICE
+  // Voz escolhida no painel; `null` enquanto nada foi escolhido.
+  let choice: VoiceChoice | null = null
   // Cada fala nova ou parada invalida o áudio que ainda estava sendo preparado para o celular.
   let turn = 0
   let phoneUrl: string | null = null
@@ -126,7 +126,8 @@ export default function activate(orca: OrcaWorkerApi) {
   // Sessões cujo turno atual começou com o celular em uso.
   const phoneTurns = new Set<string>()
   // Idioma da interface do Orca; o painel informa ao abrir (o worker não tem como perguntar).
-  let t = messagesFor(DEFAULT_LOCALE)
+  let locale = DEFAULT_LOCALE
+  let t = messagesFor(locale)
 
   const stream = createPhoneStream({
     log: (message) => orca.log(message),
@@ -188,7 +189,7 @@ export default function activate(orca: OrcaWorkerApi) {
     installError = unsupported ? t.error.unsupportedSystem(unsupported) : null
     if (unsupported) return
     void publish()
-    await installBuiltin(t.lang).catch((error) => (installError = t.error.downloadFailed((error as Error).message)))
+    await installBuiltin(locale).catch((error) => (installError = t.error.downloadFailed((error as Error).message)))
     installing = false
     void publish()
   }
@@ -215,7 +216,7 @@ export default function activate(orca: OrcaWorkerApi) {
     phone: { enabled: (await orca.settings.get(SETTING_PHONE)) === true, url: phoneUrl, listeners: stream.listeners(), error: phoneError },
     voices: await voices(),
     downloadable: await downloadable(),
-    choice,
+    choice: await voiceInUse(),
     focused,
     history: history.map(({ id, at, text, agent = null, title = null, workspace = null }) => ({
       workspace,
@@ -321,16 +322,27 @@ export default function activate(orca: OrcaWorkerApi) {
   const installed = async ({ engine, file }: VoiceChoice) =>
     (await voices()).find((voice) => voice.engine === engine && voice.file === file)
 
-  /** Voz das leituras: a escolhida; na voz embutida, a padrão do idioma enquanto nada foi escolhido. */
-  const readingVoice = async (): Promise<VoiceChoice> => {
-    if ((await engine()).path) return choice
-    const voice = (await installed(choice)) ?? (await installed(defaultVoice(t.lang))) ?? (await voices())[0]
-    if (!voice) throw new Error(t.error.voiceNotInstalled)
-    return voice
+  /** Voz das leituras: a escolhida; sem escolha, na voz embutida, a padrão do idioma da interface. */
+  const readingVoice = async (): Promise<VoiceChoice | undefined> => {
+    if ((await engine()).path) return choice ?? DEFAULT_CHOICE
+    const options = await voices()
+    return (
+      (choice && (await installed(choice))) ??
+      (await installed(defaultVoice(locale))) ??
+      options.find((voice) => voice.language === languageOf(locale)) ??
+      options[0]
+    )
+  }
+  const voiceInUse = async (): Promise<VoiceChoice> => {
+    const { engine, file } = (await readingVoice()) ?? choice ?? DEFAULT_CHOICE
+    return { engine, file }
   }
 
-  const speak = async (reading: Reading) =>
-    play(reading.id, reading.sessionId, reading.text, await readingVoice(), wavOf(reading.id))
+  const speak = async (reading: Reading) => {
+    const voice = await readingVoice()
+    if (!voice) throw new Error(t.error.voiceNotInstalled)
+    await play(reading.id, reading.sessionId, reading.text, voice, wavOf(reading.id))
+  }
 
   const remember = async (reading: Reading) => {
     history = [reading, ...history.filter((item) => item.id !== reading.id)]
@@ -371,7 +383,8 @@ export default function activate(orca: OrcaWorkerApi) {
     return reading ? t.command.repeating : t.command.nothingToRepeat
   })
 
-  orca.panels.handle('voice.locale', async ({ locale }) => {
+  orca.panels.handle('voice.locale', async (input) => {
+    locale = input.locale
     t = messagesFor(locale)
     await orca.storage.set(STORAGE_LOCALE, locale)
     // A voz embutida do novo idioma pode ainda não ter sido baixada.
@@ -456,7 +469,7 @@ export default function activate(orca: OrcaWorkerApi) {
   orca.panels.handle('voice.sample', async (input) => {
     const voice = await installed(input)
     if (!voice) throw new Error(t.error.voiceNotInstalled)
-    await play(`${SAMPLE_ID_PREFIX}${voice.engine}:${voice.file}`, null, sampleText(voice), voice)
+    await play(`${SAMPLE_ID_PREFIX}${voice.engine}:${voice.file}`, null, sampleText(voice.name, voice.language), voice)
     return publish()
   })
   orca.panels.handle('voice.download', async ({ id }) => {
@@ -499,7 +512,8 @@ export default function activate(orca: OrcaWorkerApi) {
     async ([storedHistory, storedChoice, storedLocale]) => {
       if (Array.isArray(storedHistory)) history = storedHistory as Reading[]
       if (storedChoice && typeof storedChoice === 'object') choice = storedChoice as VoiceChoice
-      if (typeof storedLocale === 'string') t = messagesFor(storedLocale)
+      if (typeof storedLocale === 'string') locale = storedLocale
+      t = messagesFor(locale)
       if (history.length) await updateSources(history)
       await syncPhone()
       void publish()
@@ -574,7 +588,7 @@ function listVoices(): VoiceOption[] {
       ? readdirSync(engine.dir)
           .filter((file) => file.endsWith(engine.ext))
           .sort()
-          .map((file) => ({ engine: engine.id, engineLabel: engine.label, file, name: file.slice(0, -engine.ext.length) }))
+          .map((file) => ({ engine: engine.id, engineLabel: engine.label, file, name: file.slice(0, -engine.ext.length), language: voiceLanguage(engine.id, file) }))
       : []
   )
 }

@@ -50,9 +50,9 @@ src/
 ## Fronteiras
 
 - **Motor de voz:** não mora aqui. No Linux e no Windows o plugin baixa o
-  Piper e uma voz no primeiro uso, e outras pela aba **Vozes**; no macOS usa
-  a voz do sistema. Quem
-  preferir aponta um script de voz próprio na configuração `Voice script path`.
+  Piper e uma voz no primeiro uso, e outras vozes pela aba **Vozes**;
+  no macOS usa a voz do sistema. Quem preferir aponta um script de voz
+  próprio na configuração `Voice script path`.
 
 - **Plugin <-> celular:** o único contato é o servidor HTTP de
   `src/phone/`. O contrato está descrito no [README do aplicativo](mobile/README.md).

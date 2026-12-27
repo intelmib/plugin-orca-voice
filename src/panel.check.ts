@@ -5,7 +5,7 @@ import type { VoiceState } from './protocol'
 // de tela da documentação (`orca plugin shot . --panel voice --scenario <nome>`). Nada aqui é real.
 const MINUTE = 60_000
 const garden = { id: 'garden', name: 'garden/spring', projectId: 'garden' }
-const voices = ['Robin', 'Sky', 'Willow'].map((name) => ({ engine: 'piper', engineLabel: 'Piper', file: `${name.toLowerCase()}.onnx`, name }))
+const voices = ['Robin', 'Sky', 'Willow'].map((name) => ({ engine: 'piper', engineLabel: 'Piper', file: `${name.toLowerCase()}.onnx`, name, language: 'en' }))
 
 const state = (speakingId: string | null): VoiceState => ({
   enabled: true,

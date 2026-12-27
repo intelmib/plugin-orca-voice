@@ -6,9 +6,9 @@ export type Workspace = { id: string; name: string; projectId: string | null }
 /** Uma leitura já feita; `text` vem cortado para caber na mensagem ao painel. */
 export type VoiceEntry = { id: string; at: number; text: string; agent?: string | null; title?: string | null; workspace?: Workspace | null }
 /** Uma voz instalada: `engine` é o motor e `file` o arquivo do modelo. */
-export type VoiceOption = { engine: string; engineLabel: string; file: string; name: string }
+export type VoiceOption = { engine: string; engineLabel: string; file: string; name: string; language: string | null }
 /** Uma voz do catálogo ainda não instalada; `error` é o motivo de o último download ter falhado. */
-export type DownloadableVoice = { name: string; bytes: number; downloading: boolean; error: string | null }
+export type DownloadableVoice = { name: string; language: string; bytes: number; downloading: boolean; error: string | null }
 export type VoiceChoice = { engine: string; file: string }
 /** Fluxo de áudio para o celular; `url` só existe com o fluxo no ar. */
 /** Onde uma fala sai: no alto-falante do computador ou no celular que está ouvindo. */

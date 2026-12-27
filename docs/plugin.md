@@ -29,9 +29,11 @@ Opcional: a configuração `Voice script path` aponta um script de voz próprio
   últimas 30 leituras, cada uma com `Repetir` e `Baixar áudio` (copia o `.wav`
   para a pasta de downloads).
 - Vozes: o painel lista as vozes instaladas, com exemplo para ouvir e `Usar`.
-  Abaixo delas ficam as 46 vozes do Piper em português e inglês
-  (`src/speech/voice-catalog.ts`), cada uma baixada só ao clicar em `Baixar`;
-  no macOS e com script próprio essa parte não aparece.
+  Abaixo delas fica o que dá para baixar, só ao clicar em `Baixar`: 188 vozes do
+  Piper (`src/speech/voice-catalog.ts`). No macOS e com script próprio essa parte
+  não aparece. `Idioma das vozes` filtra as duas listas e
+  começa no idioma da interface do Orca, que também define a voz padrão. Japonês,
+  tailandês e parte do chinês ficam de fora: exigem pacotes extras.
   Com script próprio, lista os dois motores dele (Piper e Kokoro) e a escolha
   vai ao `run.sh` por `ORCA_VOICE_ENGINE` + `PIPER_VOICE`/`KOKORO_VOICE`.
 - Celular (`src/phone/phone-stream.ts`): com `Transmitir para o celular`

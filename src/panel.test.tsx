@@ -24,7 +24,7 @@ test('baixar áudio pede o arquivo ao worker e mostra onde foi salvo', async () 
 })
 
 test('exemplo de voz mostra Tocando e vira botão de parar', async () => {
-  const voice = { engine: 'piper', engineLabel: 'Piper', file: 'a.onnx', name: 'a' }
+  const voice = { engine: 'piper', engineLabel: 'Piper', file: 'a.onnx', name: 'a', language: 'pt' }
   const idle = { enabled: true, engine: { path: '/x/run.sh', installing: false, error: null }, speakingId: null, voices: [voice], downloadable: [], choice: { engine: 'piper', file: 'a.onnx' }, phone: { enabled: false, url: null, listeners: 0, error: null }, history: [] }
   const host = mockHost({
     requests: {
@@ -107,25 +107,34 @@ test('mostra onde a fala sai e muda para o celular quando ele está ouvindo', as
   await view.unmount()
 })
 
-test('voz do catálogo: baixar pede ao worker, mostra o andamento e a falha', async () => {
-  const voice = { name: 'pt_BR-cadu-medium', bytes: 63_221_984, downloading: false, error: null }
-  const base = { enabled: true, engine: { path: '', installing: false, error: null }, speakingId: null, voices: [], downloadable: [voice], choice: { engine: 'piper', file: 'a.onnx' }, phone: { enabled: false, url: null, listeners: 0, error: null }, history: [] }
+test('vozes: mostra as do idioma da interface, troca pelo seletor e baixa mostrando andamento e falha', async () => {
+  const cadu = { name: 'pt_BR-cadu-medium', language: 'pt', bytes: 63_221_984, downloading: false, error: null }
+  const siwis = { ...cadu, name: 'fr_FR-siwis-medium', language: 'fr' }
+  const installed = (file: string, language: string) => ({ engine: 'piper', engineLabel: 'Piper', file, name: file, language })
+  const base = { enabled: true, engine: { path: '', installing: false, error: null }, speakingId: null, voices: [installed('faber', 'pt'), installed('lessac', 'en')], downloadable: [cadu, siwis], choice: { engine: 'piper', file: 'faber' }, phone: { enabled: false, url: null, listeners: 0, error: null }, history: [] }
   const asked: string[] = []
   const host = mockHost({
     requests: {
       'voice.locale': () => base,
-      'voice.install': ({ name }) => (asked.push(name), { ...base, downloadable: [{ ...voice, downloading: true }] })
+      'voice.install': ({ name }) => (asked.push(name), { ...base, downloadable: [{ ...cadu, downloading: true }, siwis] })
     }
   })
   const view = await mount(panel, { host, locale: 'pt-BR' })
   await view.select({ label: 'Seções do Voice for Orca' }, 'vozes')
-  assert.ok(view.find({ text: 'Para baixar · Português' }))
-  assert.equal(view.find({ text: 'Para baixar · Inglês' }), null)
+  assert.ok(view.find({ text: 'pt_BR-cadu-medium' }))
+  assert.ok(view.find({ text: 'Para baixar' }))
+  assert.equal(view.find({ text: 'lessac' }), null)
+  assert.equal(view.find({ text: 'fr_FR-siwis-medium' }), null)
   await view.press({ text: 'Baixar (63 MB)' })
   assert.deepEqual(asked, ['pt_BR-cadu-medium'])
   assert.ok(view.find({ text: 'Baixando…' }))
-  await view.post('voice.changed', { ...base, downloadable: [{ ...voice, error: 'HTTP 500' }] })
+  await view.post('voice.changed', { ...base, downloadable: [{ ...cadu, error: 'HTTP 500' }, siwis] })
   assert.ok(view.find({ text: 'Não foi possível baixar: HTTP 500' }))
+  await view.select({ label: 'Idioma das vozes' }, 'fr')
+  assert.ok(view.find({ text: 'fr_FR-siwis-medium' }))
+  assert.equal(view.find({ text: 'pt_BR-cadu-medium' }), null)
+  // A voz em uso continua à vista.
+  assert.ok(view.find({ text: 'faber' }))
   assert.deepEqual(view.errors, [])
   assert.deepEqual(view.refusals, [])
   await view.unmount()
