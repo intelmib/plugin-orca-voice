@@ -44,7 +44,7 @@ export const ptBR: Messages = {
     switchToPhone: 'Mudar para o celular',
     silent: 'Em silêncio',
     noVoice: (reason) => `Sem voz: ${reason}.`,
-    downloadingVoice: 'Baixando a voz (primeiro uso, cerca de 90 MB)…',
+    downloadingVoice: 'Baixando a voz (primeiro uso, cerca de 175 MB)…',
     enginePathLabel: 'Caminho do script de voz (run.sh)',
     enginePathPlaceholder: '/caminho/para/run.sh',
     readAloud: 'Ler respostas em voz alta',

@@ -13,10 +13,11 @@ Motor de voz (`src/speech/builtin-engine.ts`), sem nada para instalar:
 | Windows (x64) | Piper, baixado no primeiro uso | PowerShell |
 | macOS | voz do sistema (`say`) | `afplay` |
 
-O download (Piper 2023.11.14-2 e uma voz por idioma da interface, cerca de
-90 MB) vai para `~/.local/share/orca-voice`, com versão fixa e SHA-256
-conferido. O pacote oficial do Piper para macOS vem sem as bibliotecas dele,
-por isso lá vale a voz do sistema. Só o Linux foi testado de verdade.
+O download (Piper 1.9.2, um Python portátil só para ele e uma voz por idioma da
+interface, cerca de 175 MB) vai para `~/.local/share/orca-voice`, com versão
+fixa e SHA-256 conferido (`src/speech/piper-packages.ts`). O Python do sistema
+não é usado nem alterado. O Piper é GPL-3.0 e roda como programa separado. No
+macOS vale a voz do sistema. Só o Linux foi testado de verdade.
 
 Opcional: a configuração `Voice script path` aponta um script de voz próprio
 (`run.sh`), externo a este repositório; com ela preenchida a voz embutida não
@@ -28,7 +29,7 @@ Opcional: a configuração `Voice script path` aponta um script de voz próprio
   últimas 30 leituras, cada uma com `Repetir` e `Baixar áudio` (copia o `.wav`
   para a pasta de downloads).
 - Vozes: o painel lista as vozes instaladas, com exemplo para ouvir e `Usar`.
-  Abaixo delas ficam as 44 vozes do Piper em português e inglês
+  Abaixo delas ficam as 46 vozes do Piper em português e inglês
   (`src/speech/voice-catalog.ts`), cada uma baixada só ao clicar em `Baixar`;
   no macOS e com script próprio essa parte não aparece.
   Com script próprio, lista os dois motores dele (Piper e Kokoro) e a escolha

@@ -34,8 +34,8 @@ Nenhum programa de voz precisa ser instalado à parte:
 
 | Sistema do computador | De onde vem a voz |
 |---|---|
-| Linux | O plugin baixa o Piper e uma voz no primeiro uso (cerca de 90 MB) |
-| Windows | O plugin baixa o Piper e uma voz no primeiro uso (cerca de 90 MB) |
+| Linux | O plugin baixa o Piper e uma voz no primeiro uso (cerca de 175 MB) |
+| Windows | O plugin baixa o Piper e uma voz no primeiro uso (cerca de 175 MB) |
 | macOS | A voz que já vem no sistema |
 
 Até agora só o Linux foi testado de ponta a ponta. iPhone ainda não é suportado.
@@ -53,7 +53,7 @@ orca plugin dev load .
 O Orca mostra os acessos que o plugin pede e espera a sua aprovação.
 A permissão `history:read` permite consultar os títulos e metadados das sessões para identificar a origem de cada leitura.
 
-No primeiro uso o painel mostra **Baixando a voz (primeiro uso, cerca de 90 MB)…**.
+No primeiro uso o painel mostra **Baixando a voz (primeiro uso, cerca de 175 MB)…**.
 Quando o aviso some, a voz está pronta.
 
 ## 3. O painel

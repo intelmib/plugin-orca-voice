@@ -42,7 +42,7 @@ export const en = {
     switchToPhone: 'Switch to phone',
     silent: 'Silent',
     noVoice: (reason: string) => `No voice: ${reason}.`,
-    downloadingVoice: 'Downloading the voice (first use, about 90 MB)…',
+    downloadingVoice: 'Downloading the voice (first use, about 175 MB)…',
     enginePathLabel: 'Path of the voice script (run.sh)',
     enginePathPlaceholder: '/path/to/run.sh',
     readAloud: 'Read replies aloud',

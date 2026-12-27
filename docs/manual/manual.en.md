@@ -34,8 +34,8 @@ No voice program has to be installed separately:
 
 | Computer system | Where the voice comes from |
 |---|---|
-| Linux | The plugin downloads Piper and a voice on first use (about 90 MB) |
-| Windows | The plugin downloads Piper and a voice on first use (about 90 MB) |
+| Linux | The plugin downloads Piper and a voice on first use (about 175 MB) |
+| Windows | The plugin downloads Piper and a voice on first use (about 175 MB) |
 | macOS | The voice that ships with the system |
 
 So far only Linux has been tested end to end. iPhone is not supported yet.
@@ -53,7 +53,7 @@ orca plugin dev load .
 Orca shows the access the plugin asks for and waits for your approval.
 The `history:read` permission lets the plugin look up session titles and metadata to identify the source of each reading.
 
-On first use the panel shows **Downloading the voice (first use, about 90 MB)…**.
+On first use the panel shows **Downloading the voice (first use, about 175 MB)…**.
 When the notice goes away, the voice is ready.
 
 ## 3. The panel
