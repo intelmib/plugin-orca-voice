@@ -50,7 +50,7 @@ src/
 ## How the components connect
 
 - **Speech engine** — On Linux and Windows, the plugin downloads Piper and a
-  voice on first use. On macOS, it uses the system voice. To use your own
+  voice on first use; more voices can be downloaded from the **Voices** tab. On macOS, it uses the system voice. To use your own
   speech script, set `Voice script path`.
 
 - **Phone connection** — The app communicates with the plugin exclusively

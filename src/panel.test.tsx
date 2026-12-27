@@ -2,7 +2,7 @@ import { assert, mockHost, mount, test } from 'orca/testing'
 import * as panel from './panel'
 
 test('baixar áudio pede o arquivo ao worker e mostra onde foi salvo', async () => {
-  const state = { enabled: true, engine: { path: '/x/run.sh', installing: false, error: null }, speakingId: null, voices: [], choice: { engine: 'piper', file: 'a.onnx' }, phone: { enabled: false, url: null, listeners: 0, error: null }, history: [{ id: 'r1', at: 1, agent: 'Codex', title: 'Revisão do painel', text: 'Resposta lida.' }] }
+  const state = { enabled: true, engine: { path: '/x/run.sh', installing: false, error: null }, speakingId: null, voices: [], downloadable: [], choice: { engine: 'piper', file: 'a.onnx' }, phone: { enabled: false, url: null, listeners: 0, error: null }, history: [{ id: 'r1', at: 1, agent: 'Codex', title: 'Revisão do painel', text: 'Resposta lida.' }] }
   const asked: string[] = []
   const host = mockHost({
     requests: {
@@ -25,7 +25,7 @@ test('baixar áudio pede o arquivo ao worker e mostra onde foi salvo', async () 
 
 test('exemplo de voz mostra Tocando e vira botão de parar', async () => {
   const voice = { engine: 'piper', engineLabel: 'Piper', file: 'a.onnx', name: 'a' }
-  const idle = { enabled: true, engine: { path: '/x/run.sh', installing: false, error: null }, speakingId: null, voices: [voice], choice: { engine: 'piper', file: 'a.onnx' }, phone: { enabled: false, url: null, listeners: 0, error: null }, history: [] }
+  const idle = { enabled: true, engine: { path: '/x/run.sh', installing: false, error: null }, speakingId: null, voices: [voice], downloadable: [], choice: { engine: 'piper', file: 'a.onnx' }, phone: { enabled: false, url: null, listeners: 0, error: null }, history: [] }
   const host = mockHost({
     requests: {
       'voice.locale': () => idle,
@@ -48,7 +48,7 @@ test('exemplo de voz mostra Tocando e vira botão de parar', async () => {
 })
 
 test('em inglês o painel usa o catálogo inglês', async () => {
-  const state = { enabled: true, engine: { path: '/x/run.sh', installing: false, error: null }, speakingId: null, voices: [], choice: { engine: 'piper', file: 'a.onnx' }, phone: { enabled: false, url: null, listeners: 0, error: null }, history: [] }
+  const state = { enabled: true, engine: { path: '/x/run.sh', installing: false, error: null }, speakingId: null, voices: [], downloadable: [], choice: { engine: 'piper', file: 'a.onnx' }, phone: { enabled: false, url: null, listeners: 0, error: null }, history: [] }
   const asked: string[] = []
   const host = mockHost({ requests: { 'voice.locale': ({ locale }) => (asked.push(locale), state) } })
   const view = await mount(panel, { host, locale: 'en-US' })
@@ -63,7 +63,7 @@ test('filtra leituras por worktree, projeto e busca sem misturar projetos', asyn
   const focused = { id: 'a', name: 'voice/w', projectId: 'voice' }
   const history = [focused, { ...focused, id: 'b', name: 'voice/main' }, { id: 'c', name: 'tools/w', projectId: 'tools' }]
     .map((workspace) => ({ id: workspace.id, at: 1, workspace, agent: 'Claude', title: 'Sessão ' + workspace.id, text: 'Resposta ' + workspace.id }))
-  const state = { focused, history, enabled: true, engine: { path: '/x/run.sh' }, voices: [], choice: {}, phone: {} }
+  const state = { focused, history, enabled: true, engine: { path: '/x/run.sh' }, voices: [], downloadable: [], choice: {}, phone: {} }
   const host = mockHost({ requests: { 'voice.locale': () => state } })
   const view = await mount(panel, { host, locale: 'pt-BR' })
   const filter = { label: 'Filtrar leituras' }
@@ -87,7 +87,7 @@ test('filtra leituras por worktree, projeto e busca sem misturar projetos', asyn
 })
 
 test('mostra onde a fala sai e muda para o celular quando ele está ouvindo', async () => {
-  const base = { enabled: true, engine: { path: '/x/run.sh', installing: false, error: null }, voices: [], choice: { engine: 'piper', file: 'a.onnx' }, history: [] }
+  const base = { enabled: true, engine: { path: '/x/run.sh', installing: false, error: null }, voices: [], downloadable: [], choice: { engine: 'piper', file: 'a.onnx' }, history: [] }
   const phone = { enabled: true, url: null, listeners: 1, error: null }
   const onComputer = { ...base, phone, speakingId: 'r1', speakingOn: 'computer' }
   let switched = 0
@@ -104,5 +104,29 @@ test('mostra onde a fala sai e muda para o celular quando ele está ouvindo', as
   assert.ok(view.find({ text: 'Falando no celular' }))
   assert.ok(view.find({ text: 'Mudar para o PC' }))
   assert.deepEqual(view.errors, [])
+  await view.unmount()
+})
+
+test('voz do catálogo: baixar pede ao worker, mostra o andamento e a falha', async () => {
+  const voice = { name: 'pt_BR-cadu-medium', bytes: 63_221_984, downloading: false, error: null }
+  const base = { enabled: true, engine: { path: '', installing: false, error: null }, speakingId: null, voices: [], downloadable: [voice], choice: { engine: 'piper', file: 'a.onnx' }, phone: { enabled: false, url: null, listeners: 0, error: null }, history: [] }
+  const asked: string[] = []
+  const host = mockHost({
+    requests: {
+      'voice.locale': () => base,
+      'voice.install': ({ name }) => (asked.push(name), { ...base, downloadable: [{ ...voice, downloading: true }] })
+    }
+  })
+  const view = await mount(panel, { host, locale: 'pt-BR' })
+  await view.select({ label: 'Seções do Voice for Orca' }, 'vozes')
+  assert.ok(view.find({ text: 'Para baixar · Português' }))
+  assert.equal(view.find({ text: 'Para baixar · Inglês' }), null)
+  await view.press({ text: 'Baixar (63 MB)' })
+  assert.deepEqual(asked, ['pt_BR-cadu-medium'])
+  assert.ok(view.find({ text: 'Baixando…' }))
+  await view.post('voice.changed', { ...base, downloadable: [{ ...voice, error: 'HTTP 500' }] })
+  assert.ok(view.find({ text: 'Não foi possível baixar: HTTP 500' }))
+  assert.deepEqual(view.errors, [])
+  assert.deepEqual(view.refusals, [])
   await view.unmount()
 })

@@ -9,6 +9,7 @@ import { delimiter, join } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import type { VoiceChoice, VoiceOption } from '../protocol'
+import { VOICE_CATALOG } from './voice-catalog'
 
 export const DATA_DIR = join(process.env.XDG_DATA_HOME || join(homedir(), '.local', 'share'), 'orca-voice')
 const VOICES_DIR = join(DATA_DIR, 'voices')
@@ -29,21 +30,8 @@ const PIPER_VOICE_EXT = '.onnx'
 const PIPER_CONFIG_EXT = '.onnx.json'
 // Revisão anterior ao retreino das vozes de 2026-11-12, cujo formato o Piper desta versão não abre.
 const VOICES_REVISION = 'https://huggingface.co/rhasspy/piper-voices/resolve/ae9d8352b73c1b1750748843e753a504b00e05b0'
-// Uma voz por idioma da interface; `sha256` do modelo e `configSha256` do `.onnx.json` dele.
-const PIPER_VOICES: Record<string, { name: string; folder: string; sha256: string; configSha256: string }> = {
-  pt: {
-    name: 'pt_BR-faber-medium',
-    folder: 'pt/pt_BR/faber/medium',
-    sha256: '858555e3a064209c57088fe6bd70c4c3dc54d03eaa00c45d5ecaf43a33f95aa7',
-    configSha256: '7e694de195ae3fc36dd732c445eb04fb49b649854893cb5506b978f0d50a1d6f'
-  },
-  en: {
-    name: 'en_US-lessac-medium',
-    folder: 'en/en_US/lessac/medium',
-    sha256: '5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f',
-    configSha256: 'efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0'
-  }
-}
+// Voz baixada sozinha no primeiro uso, por idioma da interface; as outras do catálogo, só a pedido.
+const DEFAULT_VOICES: Record<string, string> = { pt: 'pt_BR-faber-medium', en: 'en_US-lessac-medium' }
 const DEFAULT_VOICE_LANGUAGE = 'en'
 
 const PIPER_ENGINE = 'piper'
@@ -82,25 +70,66 @@ async function download(url: string, file: string, sha256: string): Promise<void
   renameSync(partial, file)
 }
 
-/** Deixa pronta a voz embutida para o idioma `lang`; não faz nada se já estiver instalada. */
-export async function installBuiltin(lang: string): Promise<void> {
-  if (MACOS) return
+// Downloads em andamento: dois pedidos do mesmo item esperam o mesmo download.
+const running = new Map<string, Promise<void>>()
+
+function once(key: string, task: () => Promise<void>): Promise<void> {
+  const current = running.get(key)
+  if (current) return current
+  const started = task().finally(() => running.delete(key))
+  running.set(key, started)
+  return started
+}
+
+async function installPiper(): Promise<void> {
   const piper = PIPER_PACKAGES[PLATFORM]
   if (!piper) throw new Error(PLATFORM)
-  mkdirSync(VOICES_DIR, { recursive: true })
-  if (!existsSync(PIPER_BIN)) {
-    const archive = join(DATA_DIR, piper.file)
-    await download(`${PIPER_RELEASE}/${piper.file}`, archive, piper.sha256)
-    // O `tar` do Windows 10+ (bsdtar) também extrai .zip.
-    execFileSync('tar', ['-xf', archive, '-C', DATA_DIR])
-    rmSync(archive)
-  }
-  const voice = PIPER_VOICES[lang.split('-')[0]] ?? PIPER_VOICES[DEFAULT_VOICE_LANGUAGE]
-  const base = `${VOICES_REVISION}/${voice.folder}/${voice.name}`
-  const config = join(VOICES_DIR, voice.name + PIPER_CONFIG_EXT)
-  const model = join(VOICES_DIR, voice.name + PIPER_VOICE_EXT)
-  if (!existsSync(config)) await download(base + PIPER_CONFIG_EXT, config, voice.configSha256)
-  if (!existsSync(model)) await download(base + PIPER_VOICE_EXT, model, voice.sha256)
+  if (existsSync(PIPER_BIN)) return
+  mkdirSync(DATA_DIR, { recursive: true })
+  const archive = join(DATA_DIR, piper.file)
+  await download(`${PIPER_RELEASE}/${piper.file}`, archive, piper.sha256)
+  // O `tar` do Windows 10+ (bsdtar) também extrai .zip.
+  execFileSync('tar', ['-xf', archive, '-C', DATA_DIR])
+  rmSync(archive)
+}
+
+/** Pasta da voz no repositório: `pt_BR-faber-medium` fica em `pt/pt_BR/faber/medium`. */
+export function voiceFolder(name: string): string {
+  const [locale, speaker, quality] = name.split('-')
+  return [locale.split('_')[0], locale, speaker, quality].join('/')
+}
+
+/** Baixa a voz `name` do catálogo (e o Piper, se faltar); não faz nada se já estiver instalada. */
+export async function installVoice(name: string): Promise<void> {
+  const voice = Object.hasOwn(VOICE_CATALOG, name) ? VOICE_CATALOG[name] : null
+  if (!voice) throw new Error(name)
+  await once(PIPER_ENGINE, installPiper)
+  await once(name, async () => {
+    mkdirSync(VOICES_DIR, { recursive: true })
+    const base = `${VOICES_REVISION}/${voiceFolder(name)}/${name}`
+    const config = join(VOICES_DIR, name + PIPER_CONFIG_EXT)
+    const model = join(VOICES_DIR, name + PIPER_VOICE_EXT)
+    if (!existsSync(config)) await download(base + PIPER_CONFIG_EXT, config, voice.configSha256)
+    if (!existsSync(model)) await download(base + PIPER_VOICE_EXT, model, voice.sha256)
+  })
+}
+
+const defaultVoiceName = (lang: string) => DEFAULT_VOICES[lang.split('-')[0]] ?? DEFAULT_VOICES[DEFAULT_VOICE_LANGUAGE]
+
+/** Voz embutida padrão do idioma `lang`. */
+export const defaultVoice = (lang: string): VoiceChoice => ({ engine: PIPER_ENGINE, file: defaultVoiceName(lang) + PIPER_VOICE_EXT })
+
+/** Deixa pronta a voz embutida para o idioma `lang`; não faz nada se já estiver instalada. */
+export async function installBuiltin(lang: string): Promise<void> {
+  if (!MACOS) await installVoice(defaultVoiceName(lang))
+}
+
+/** Vozes do catálogo que ainda não estão instaladas; nenhuma onde o Piper não roda. */
+export function listDownloadableVoices(): { name: string; bytes: number }[] {
+  if (!PIPER_PACKAGES[PLATFORM]) return []
+  return Object.entries(VOICE_CATALOG)
+    .filter(([name]) => !existsSync(join(VOICES_DIR, name + PIPER_VOICE_EXT)))
+    .map(([name, { bytes }]) => ({ name, bytes }))
 }
 
 /** Linhas de `say -v ?`: `Nome   idioma_REGIÃO   # frase de exemplo`. */

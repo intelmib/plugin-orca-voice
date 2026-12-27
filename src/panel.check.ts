@@ -14,6 +14,7 @@ const state = (speakingId: string | null): VoiceState => ({
   speakingOn: speakingId ? 'computer' : null,
   focused: garden,
   voices,
+  downloadable: [],
   choice: { engine: 'piper', file: 'robin.onnx' },
   phone: { enabled: false, url: null, listeners: 0, error: null },
   history: [

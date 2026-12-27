@@ -91,6 +91,8 @@ Open **Voices** and look for **In use**. The list depends on your operating syst
 2. Select **Use** to choose that voice for future readings.
 3. Check that **In use** appears beside the voice you chose.
 
+On Linux and Windows, the **To download** section lists more Portuguese and English voices. Select **Download**; when it finishes, the voice moves to the list above.
+
 ## 5. Listen on the phone
 
 The phone and the computer must both have NetBird on.

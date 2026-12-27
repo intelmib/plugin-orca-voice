@@ -8,8 +8,8 @@ import type { OrcaWorkerApi } from 'orca/worker'
 import { DEFAULT_LOCALE, messagesFor } from './i18n'
 import { pluginKey } from './plugin-key'
 import { createPhoneStream } from './phone/phone-stream'
-import { installBuiltin, listBuiltinVoices, playCommand, synthCommand, unsupportedPlatform, type Command } from './speech/builtin-engine'
-import type { EngineState, Output, VoiceChoice, VoiceEntry, VoiceOption, VoiceState, Workspace } from './protocol'
+import { defaultVoice, installBuiltin, installVoice, listBuiltinVoices, listDownloadableVoices, playCommand, synthCommand, unsupportedPlatform, type Command } from './speech/builtin-engine'
+import type { DownloadableVoice, EngineState, Output, VoiceChoice, VoiceEntry, VoiceOption, VoiceState, Workspace } from './protocol'
 import { lastAssistantReply, mainAgentState, markdownToSpeech } from './speech/speech-text'
 
 // Motor de voz: sem nada configurado, a voz embutida (src/speech/builtin-engine.ts). Com um
@@ -115,6 +115,9 @@ export default function activate(orca: OrcaWorkerApi) {
   // Voz embutida: baixando agora, ou o motivo de o download ter falhado.
   let installing = false
   let installError: string | null = null
+  // Vozes do catálogo pedidas no painel: baixando agora, ou o motivo de o download ter falhado.
+  const downloading = new Set<string>()
+  const downloadErrors = new Map<string, string>()
   // A última mensagem saiu do celular (tela dele em uso quando o agente começou a trabalhar):
   // a resposta é falada nele. O Orca não informa aos plugins de onde a mensagem veio.
   let sentFromPhone = true
@@ -190,6 +193,14 @@ export default function activate(orca: OrcaWorkerApi) {
     void publish()
   }
   const voices = async () => ((await engine()).path ? listVoices() : listBuiltinVoices())
+  const downloadable = async (): Promise<DownloadableVoice[]> =>
+    (await engine()).path
+      ? []
+      : listDownloadableVoices().map((voice) => ({
+          ...voice,
+          downloading: downloading.has(voice.name),
+          error: downloadErrors.get(voice.name) ?? null
+        }))
   const isWorker = async (sessionId: string, workspaceId?: string) => {
     const { agents } = await orca.host.call('agents.list', workspaceId ? { workspaceId } : {})
     return agents.some((agent) => agent.sessionId === sessionId && agent.task)
@@ -203,6 +214,7 @@ export default function activate(orca: OrcaWorkerApi) {
     speakingOn,
     phone: { enabled: (await orca.settings.get(SETTING_PHONE)) === true, url: phoneUrl, listeners: stream.listeners(), error: phoneError },
     voices: await voices(),
+    downloadable: await downloadable(),
     choice,
     focused,
     history: history.map(({ id, at, text, agent = null, title = null, workspace = null }) => ({
@@ -309,10 +321,10 @@ export default function activate(orca: OrcaWorkerApi) {
   const installed = async ({ engine, file }: VoiceChoice) =>
     (await voices()).find((voice) => voice.engine === engine && voice.file === file)
 
-  /** Voz das leituras: a escolhida; na voz embutida, a primeira instalada enquanto nada foi escolhido. */
+  /** Voz das leituras: a escolhida; na voz embutida, a padrão do idioma enquanto nada foi escolhido. */
   const readingVoice = async (): Promise<VoiceChoice> => {
     if ((await engine()).path) return choice
-    const voice = (await installed(choice)) ?? (await voices())[0]
+    const voice = (await installed(choice)) ?? (await installed(defaultVoice(t.lang))) ?? (await voices())[0]
     if (!voice) throw new Error(t.error.voiceNotInstalled)
     return voice
   }
@@ -424,6 +436,21 @@ export default function activate(orca: OrcaWorkerApi) {
     if (!voice) throw new Error(t.error.voiceNotInstalled)
     choice = { engine: voice.engine, file: voice.file }
     await orca.storage.set(STORAGE_CHOICE, choice)
+    return publish()
+  })
+  orca.panels.handle('voice.install', async ({ name }) => {
+    if (!(await downloadable()).some((voice) => voice.name === name)) throw new Error(t.error.voiceNotInCatalog)
+    if (!downloading.has(name)) {
+      downloading.add(name)
+      downloadErrors.delete(name)
+      // Segue em segundo plano: o modelo tem dezenas de MB e o painel não espera a resposta.
+      void installVoice(name)
+        .catch((error) => void downloadErrors.set(name, (error as Error).message))
+        .finally(() => {
+          downloading.delete(name)
+          void publish()
+        })
+    }
     return publish()
   })
   orca.panels.handle('voice.sample', async (input) => {

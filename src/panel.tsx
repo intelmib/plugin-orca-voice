@@ -35,7 +35,10 @@ const t = () => messagesFor(env.locale).panel
 
 const scope = atom('all')
 const query = atom('')
-const state = atom<VoiceState>({ focused: null, enabled: false, engine: { path: '', installing: false, error: null }, speakingId: null, speakingOn: null, history: [], voices: [], choice: { engine: '', file: '' }, phone: { enabled: false, url: null, listeners: 0, error: null } })
+const state = atom<VoiceState>({ focused: null, enabled: false, engine: { path: '', installing: false, error: null }, speakingId: null, speakingOn: null, history: [], voices: [], downloadable: [], choice: { engine: '', file: '' }, phone: { enabled: false, url: null, listeners: 0, error: null } })
+// Idiomas do catálogo de vozes, na ordem em que aparecem; o nome da voz começa pelo idioma.
+const CATALOG_LANGUAGES = ['pt', 'en'] as const
+const BYTES_PER_MB = 1_000_000
 /** Aviso logo abaixo do endereço do celular: copiado ou erro. */
 const copyNotice = atom('')
 
@@ -78,7 +81,7 @@ export function setup(ctx: PanelContext): void {
 }
 
 export default function Panel() {
-  const { enabled, engine, speakingId, speakingOn, history, focused, voices, choice, phone } = read(state)
+  const { enabled, engine, speakingId, speakingOn, history, focused, voices, downloadable, choice, phone } = read(state)
   const inUse = (voice: VoiceOption) => choice.engine === voice.engine && choice.file === voice.file
   // O worker identifica a fala de um exemplo como `sample:<motor>:<arquivo>`.
   const sampling = (voice: VoiceOption) => speakingId === `sample:${voice.engine}:${voice.file}`
@@ -242,6 +245,45 @@ export default function Panel() {
                 </List>
                 </Stack>
               ))}
+              {CATALOG_LANGUAGES.map((language) => ({
+                language,
+                items: downloadable.filter((voice) => voice.name.startsWith(`${language}_`))
+              }))
+                .filter(({ items }) => items.length > 0)
+                .map(({ language, items }) => (
+                  <Stack key={language} gap="xs">
+                    <Text muted size="xs" weight="semibold">
+                      {m.downloadableIn[language]}
+                    </Text>
+                    <List label={m.downloadableIn[language]}>
+                      {items.map((voice) => (
+                        <ListItem key={voice.name}>
+                          <Row justify="between" align="center">
+                            <Text size="sm">{voice.name}</Text>
+                            {voice.downloading ? (
+                              <Badge tone="warning">{m.downloadingThisVoice}</Badge>
+                            ) : (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                icon="download"
+                                tooltip={m.downloadVoiceOf(voice.name)}
+                                onPress={() => void plugin.request('voice.install', { name: voice.name }).then(apply)}
+                              >
+                                {m.downloadVoice(Math.round(voice.bytes / BYTES_PER_MB))}
+                              </Button>
+                            )}
+                          </Row>
+                          {voice.error ? (
+                            <Text tone="danger" size="xs">
+                              {m.voiceDownloadFailed(voice.error)}
+                            </Text>
+                          ) : null}
+                        </ListItem>
+                      ))}
+                    </List>
+                  </Stack>
+                ))}
           </Stack>
         </Tab>
         <Tab value="celular" label={m.tabPhone}>
