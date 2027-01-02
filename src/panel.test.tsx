@@ -181,3 +181,17 @@ test('clicar no aviso de fala, no topo ou no cartão, para a fala', async () => 
   assert.deepEqual(view.errors, [])
   await view.unmount()
 })
+
+test('aba Celular mostra onde baixar o app e o que ele precisa, mesmo com o fluxo desligado', async () => {
+  const state = { focused: null, enabled: true, engine: { path: '', installing: false, error: null }, speakingId: null, voices: [], downloadable: [], choice: {}, phone: { enabled: false, url: null, listeners: 0, error: null }, history: [] }
+  const host = mockHost({ requests: { 'voice.locale': () => state }, results: { 'shell.openExternal': { opened: true } } })
+  const view = await mount(panel, { host, locale: 'pt-BR' })
+  await view.select({ label: 'Seções do Voice for Orca' }, 'celular')
+  await view.press({ text: 'Baixar o app Android' })
+  assert.deepEqual(host.callsOf('shell.openExternal'), [{ url: 'https://github.com/intelmib/plugin-orca-voice/releases' }])
+  assert.deepEqual(view.refusals, [])
+  assert.ok(view.find({ text: /NetBird ligado no computador e no celular/ }))
+  assert.deepEqual(view.errors, [])
+  assert.deepEqual(view.warnings, [])
+  await view.unmount()
+})

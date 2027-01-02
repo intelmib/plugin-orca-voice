@@ -8,6 +8,7 @@ import {
   env,
   EmptyState,
   Heading,
+  host,
   IconButton,
   Image,
   Input,
@@ -41,6 +42,8 @@ const query = atom('')
 const voiceLanguage = atom('')
 const state = atom<VoiceState>({ focused: null, enabled: false, engine: { path: '', installing: false, error: null }, speakingId: null, speakingOn: null, history: [], voices: [], downloadable: [], choice: { engine: '', file: '' }, phone: { enabled: false, url: null, listeners: 0, error: null } })
 const BYTES_PER_MB = 1_000_000
+// A loja do Orca só leva o plugin; o APK fica nas versões do repositório.
+const ANDROID_APP_URL = 'https://github.com/intelmib/plugin-orca-voice/releases'
 /** Aviso logo abaixo do endereço do celular: copiado ou erro. */
 const copyNotice = atom('')
 
@@ -338,6 +341,14 @@ export default function Panel() {
               checked={phone.enabled}
               onChange={() => void plugin.request('voice.phone.toggle').then(apply)}
             />
+            <Stack gap="xs">
+              <Text muted size="sm">{m.phoneNeeds}</Text>
+              <Row>
+                <Button icon="download" size="sm" onPress={() => void host.call('shell.openExternal', { url: ANDROID_APP_URL })}>
+                  {m.downloadApp}
+                </Button>
+              </Row>
+            </Stack>
             {phone.error ? <Text tone="danger">{m.streamFailed(phone.error)}</Text> : null}
             {phone.url ? (
               <Stack gap="xs">

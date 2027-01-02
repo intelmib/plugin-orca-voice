@@ -86,6 +86,8 @@ export const ptBR: Messages = {
     voiceDownloadFailed: (reason) => `Não foi possível baixar: ${reason}`,
     streamToPhone: 'Transmitir para o celular',
     streamFailed: (reason) => `Não foi possível transmitir: ${reason}.`,
+    phoneNeeds: 'Precisa do app no celular (Android 9 ou mais novo) e do NetBird ligado no computador e no celular.',
+    downloadApp: 'Baixar o app Android',
     scanHint: 'No app Voice for Orca do celular, toque em "Ler QR code" e aponte para cá:',
     listening: (count) => `${count} ouvindo`,
     nobodyListening: 'Ninguém ouvindo',

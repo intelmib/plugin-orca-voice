@@ -31,8 +31,8 @@ plugin-orca-voice/
 
 | Pasta | O que é | Estado |
 |---|---|---|
-| raiz, `src/` | Plugin Voice for Orca (`voice`): leitura automática, painel, vozes e fluxo de áudio para o celular | Funcionando em modo de desenvolvimento |
-| `mobile/` | Aplicativo Android Voice for Orca: pareia por QR code, toca o fluxo em segundo plano e cancela a fala quando você dita | Funcionando em build de depuração |
+| raiz, `src/` | Plugin Voice for Orca (`voice`): leitura automática, painel, vozes e fluxo de áudio para o celular | Na loja do Orca |
+| `mobile/` | Aplicativo Android Voice for Orca: pareia por QR code, toca o fluxo em segundo plano e cancela a fala quando você dita | APK nas [versões](https://github.com/intelmib/plugin-orca-voice/releases) |
 
 ## Dentro de `src/`
 

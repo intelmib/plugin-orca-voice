@@ -31,8 +31,8 @@ plugin-orca-voice/
 
 | Folder | Features | Status |
 |---|---|---|
-| root, `src/` | Voice for Orca (`voice`) reads replies automatically, offers voice controls in the side panel and streams audio to your phone. | Working in development mode |
-| `mobile/` | The Android app pairs by QR code, plays audio in the background and stops playback when you dictate. | Working in debug builds |
+| root, `src/` | Voice for Orca (`voice`) reads replies automatically, offers voice controls in the side panel and streams audio to your phone. | In the Orca store |
+| `mobile/` | The Android app pairs by QR code, plays audio in the background and stops playback when you dictate. | APK on the [releases page](https://github.com/intelmib/plugin-orca-voice/releases) |
 
 ## Inside `src/`
 

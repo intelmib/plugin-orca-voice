@@ -84,6 +84,8 @@ export const en = {
     voiceDownloadFailed: (reason: string) => `Could not download: ${reason}`,
     streamToPhone: 'Stream to the phone',
     streamFailed: (reason: string) => `Could not stream: ${reason}.`,
+    phoneNeeds: 'Needs the app on your phone (Android 9 or newer) and NetBird on in both the computer and the phone.',
+    downloadApp: 'Download the Android app',
     scanHint: 'In the Voice for Orca app on your phone, tap "Scan QR code" and point it here:',
     listening: (count: number) => `${count} listening`,
     nobodyListening: 'Nobody listening',

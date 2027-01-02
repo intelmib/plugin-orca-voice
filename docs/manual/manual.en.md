@@ -42,13 +42,7 @@ So far only Linux has been tested end to end. iPhone is not supported yet.
 
 ## 2. Install the plugin
 
-The plugin is not in the Orca store yet. Until then, load its folder in
-development mode:
-
-```sh
-cd plugin
-orca plugin dev load .
-```
+In Orca, open **Settings → Plugins**, search for **Voice for Orca** and install it.
 
 Orca shows the access the plugin asks for and waits for your approval.
 The `history:read` permission lets the plugin look up session titles and metadata to identify the source of each reading.
@@ -103,8 +97,11 @@ On Linux and Windows, the **To download** section lists more voices. Select **Do
 
 The phone and the computer must both have NetBird on.
 
-The app is not in a store yet: for now it is built from the `mobile/` folder
-([instructions, in Portuguese](../../mobile/README.md)).
+The app is not on the Play Store and does not come with the plugin. On the phone:
+
+1. Open the [releases page](https://github.com/intelmib/plugin-orca-voice/releases) and download the `.apk` file. The **Download the Android app** button in the panel's **Phone** tab opens the same page.
+2. Open the file and allow the installation when Android warns that it did not come from the Play Store.
+3. Install NetBird and join the same network as the computer.
 
 ### On the computer
 
