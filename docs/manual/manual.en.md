@@ -60,7 +60,7 @@ When the notice goes away, the voice is ready.
 
 Open the panel from the **Voice on** / **Voice off** item in Orca's status bar.
 
-Turn on **Read replies aloud** and send a message to the agent. When the reply is complete, the panel shows **Speaking on computer** or **Speaking on phone**. Select **Stop speaking** to interrupt just the current reading, or **Switch to phone** / **Switch to computer** to restart it in the other place; the switch applies to that reading only.
+Turn on **Read replies aloud** and send a message to the agent. When the reply is complete, the panel shows **Speaking on computer** or **Speaking on phone**. Select that yellow notice to interrupt just the current reading, or **Switch to phone** / **Switch to computer** to restart it in the other place; the switch applies to that reading only.
 
 ![Readings showing the garden/spring worktree, the Garden calendar conversation and playback controls](images/en/panel.png)
 
@@ -78,6 +78,10 @@ In **Search readings**, enter a worktree name, agent, conversation title or part
 
 - **Repeat** plays the reply on that card again.
 - **Download audio** saves the WAV file to your downloads folder.
+
+### Read a specific chat
+
+If a reply was not read, or you want the audio of another chat, copy its session ID (Orca's or the agent's own) and select **Read chat from copied ID**. The plugin reads that chat's last reply and adds a card with **Download audio**. It works even with automatic reading turned off.
 
 The plugin reads the main agent’s final reply. It skips subagents and delegated agents. Sending another message in the same conversation stops the previous reading.
 

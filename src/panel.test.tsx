@@ -54,7 +54,7 @@ test('em inglês o painel usa o catálogo inglês', async () => {
   const view = await mount(panel, { host, locale: 'en-US' })
   assert.deepEqual(asked, ['en-US'])
   assert.ok(view.find({ text: 'Silent' }))
-  assert.ok(view.find({ text: 'Stop speaking' }))
+  assert.ok(view.find({ text: 'Read chat from copied ID' }))
   assert.deepEqual(view.errors, [])
   await view.unmount()
 })
@@ -137,5 +137,47 @@ test('vozes: mostra as do idioma da interface, troca pelo seletor e baixa mostra
   assert.ok(view.find({ text: 'faber' }))
   assert.deepEqual(view.errors, [])
   assert.deepEqual(view.refusals, [])
+  await view.unmount()
+})
+
+test('ler chat do ID copiado: mostra a leitura mesmo com filtro e avisa quando falha', async () => {
+  const empty = { focused: null, enabled: false, engine: { path: '', installing: false, error: null }, speakingId: null, voices: [], downloadable: [], choice: {}, phone: {}, history: [] }
+  const reading = { id: 'r1', at: 1, agent: 'codex', title: 'Outro chat', text: 'Última resposta.' }
+  let copied = false
+  const host = mockHost({
+    requests: {
+      'voice.locale': () => empty,
+      'voice.readCopied': () => {
+        if (!copied) throw new Error('copie antes o ID')
+        return { ...empty, history: [reading] }
+      }
+    }
+  })
+  const view = await mount(panel, { host, locale: 'pt-BR' })
+  await view.press({ text: 'Ler chat do ID copiado' })
+  assert.ok(view.find({ text: /Não foi possível ler: .*copie antes o ID/ }))
+  await view.select({ label: 'Filtrar leituras' }, 'workspace')
+  copied = true
+  await view.press({ text: 'Ler chat do ID copiado' })
+  assert.ok(view.find({ text: 'Última resposta.' }))
+  assert.equal(view.find({ text: /Não foi possível ler/ }), null)
+  assert.deepEqual(view.errors, [])
+  assert.deepEqual(view.refusals, [])
+  await view.unmount()
+})
+
+test('clicar no aviso de fala, no topo ou no cartão, para a fala', async () => {
+  const idle = { focused: null, enabled: true, engine: { path: '', installing: false, error: null }, speakingId: null, speakingOn: null, voices: [], downloadable: [], choice: {}, phone: {}, history: [{ id: 'r1', at: 1, text: 'Resposta.' }] }
+  const speaking = { ...idle, speakingId: 'r1', speakingOn: 'computer' }
+  let stopped = 0
+  const host = mockHost({ requests: { 'voice.locale': () => speaking, 'voice.stop': () => (stopped++, idle) } })
+  const view = await mount(panel, { host, locale: 'pt-BR' })
+  for (const text of ['Falando no PC', 'Falando']) {
+    await view.post('voice.changed', speaking)
+    await view.press({ text })
+    assert.equal(view.find({ text }), null)
+  }
+  assert.equal(stopped, 2)
+  assert.deepEqual(view.errors, [])
   await view.unmount()
 })

@@ -79,6 +79,21 @@ function interfaceLanguage(available: string[]): string {
 
 const apply = (next: VoiceState) => set(state, next)
 
+/** Por que o último pedido de ler o chat copiado falhou; vazio se deu certo. */
+const readCopiedError = atom('')
+
+async function readCopied(): Promise<void> {
+  set(readCopiedError, '')
+  try {
+    apply(await plugin.request('voice.readCopied'))
+    // A leitura nova pode ser de outro projeto: sem filtro ela aparece no topo.
+    set(scope, 'all')
+    set(query, '')
+  } catch (error) {
+    set(readCopiedError, t().readCopiedFailed((error as Error).message))
+  }
+}
+
 async function download(id: string): Promise<void> {
   try {
     const { path } = await plugin.request('voice.download', { id })
@@ -92,6 +107,15 @@ export function setup(ctx: PanelContext): void {
   ctx.subscriptions.push(plugin.on('voice.changed', apply))
   // O pedido informa o idioma ao worker e devolve o estado já nesse idioma.
   void plugin.request('voice.locale', { locale: env.locale }).then(apply)
+}
+
+/** Aviso amarelo de fala em andamento; clicar nele para a fala (o selo do Orca não aceita clique). */
+function SpeakingButton({ children }: { children: string }) {
+  return (
+    <Button icon="stop" size="sm" tone="warning" tooltip={t().stopSpeaking} onPress={() => void plugin.request('voice.stop').then(apply)}>
+      {children}
+    </Button>
+  )
 }
 
 export default function Panel() {
@@ -110,6 +134,7 @@ export default function Panel() {
   const toDownload = downloadable.filter((voice) => voice.language === language)
   const message = read(notice)
   const copied = read(copyNotice)
+  const copiedError = read(readCopiedError)
   const m = t()
   const onPhone = speakingOn === 'phone'
   const selected = read(scope)
@@ -126,15 +151,7 @@ export default function Panel() {
         <Heading>{messagesFor(env.locale).name}</Heading>
       </Row>
       <Row align="center" gap="xs" wrap>
-        {speakingId ? <Badge tone="warning">{onPhone ? m.speakingOnPhone : m.speakingOnComputer}</Badge> : <Badge>{m.silent}</Badge>}
-        <Button
-          icon="stop"
-          size="sm"
-          disabled={!speakingId}
-          onPress={() => void plugin.request('voice.stop').then(apply)}
-        >
-          {m.stopSpeaking}
-        </Button>
+        {speakingId ? <SpeakingButton>{onPhone ? m.speakingOnPhone : m.speakingOnComputer}</SpeakingButton> : <Badge>{m.silent}</Badge>}
         {/* Para o celular só dá para mudar com ele ouvindo. */}
         <Button
           icon="refresh"
@@ -169,6 +186,14 @@ export default function Panel() {
       <Tabs label={m.tabsLabel} defaultValue="leituras">
         <Tab value="leituras" label={m.tabReadings}>
           <Stack gap="md">
+              <Stack gap="xs">
+                <Row>
+                  <Button icon="play" size="sm" tooltip={m.readCopiedHint} onPress={() => void readCopied()}>
+                    {m.readCopied}
+                  </Button>
+                </Row>
+                {copiedError ? <Text tone="danger" size="xs">{copiedError}</Text> : null}
+              </Stack>
               <RadioGroup label={m.scope} labelHidden orientation="horizontal" value={selected}
                 options={[
                   { value: 'workspace', label: m.workspace },
@@ -195,7 +220,7 @@ export default function Panel() {
                         <Text muted size="xs">
                           <RelativeTime at={entry.at} />
                         </Text>
-                        {speakingId === entry.id ? <Badge tone="warning">{m.speaking}</Badge> : null}
+                        {speakingId === entry.id ? <SpeakingButton>{m.speaking}</SpeakingButton> : null}
                       </Row>
                       <Text size="sm">{entry.text}</Text>
                       <Row gap="xs">

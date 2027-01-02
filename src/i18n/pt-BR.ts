@@ -34,7 +34,10 @@ export const ptBR: Messages = {
     voiceNotInCatalog: 'esta voz não está disponível para baixar',
     audioGone: 'áudio desta leitura não está mais guardado',
     noDisplay: 'nenhuma tela X11 encontrada',
-    noClipboard: 'copiar não está disponível neste sistema'
+    noClipboard: 'copiar não está disponível neste sistema',
+    noPaste: 'ler o texto copiado não está disponível neste sistema',
+    noCopiedId: 'copie antes o ID da sessão do chat',
+    noReply: 'nenhuma resposta encontrada para o ID copiado'
   },
   panel: {
     speaking: 'Falando',
@@ -61,6 +64,9 @@ export const ptBR: Messages = {
     tabPhone: 'Celular',
     emptyTitle: 'Nada lido ainda',
     emptyDescription: 'As respostas lidas aparecem aqui.',
+    readCopied: 'Ler chat do ID copiado',
+    readCopiedHint: 'Copie o ID da sessão de um chat e clique para ouvir a última resposta dele',
+    readCopiedFailed: (reason) => `Não foi possível ler: ${reason}`,
     repeat: 'Repetir',
     download: 'Baixar áudio',
     audioSaved: (path) => `Áudio salvo em ${path}`,

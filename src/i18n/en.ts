@@ -32,7 +32,10 @@ export const en = {
     voiceNotInCatalog: 'this voice is not available to download',
     audioGone: 'the audio of this reading is no longer stored',
     noDisplay: 'no X11 display found',
-    noClipboard: 'copying is not available on this system'
+    noClipboard: 'copying is not available on this system',
+    noPaste: 'reading the copied text is not available on this system',
+    noCopiedId: 'copy the chat session ID first',
+    noReply: 'no reply found for the copied ID'
   },
   panel: {
     speaking: 'Speaking',
@@ -59,6 +62,9 @@ export const en = {
     tabPhone: 'Phone',
     emptyTitle: 'Nothing read yet',
     emptyDescription: 'Replies read aloud show up here.',
+    readCopied: 'Read chat from copied ID',
+    readCopiedHint: 'Copy the session ID of a chat and press to hear its last reply',
+    readCopiedFailed: (reason: string) => `Could not read: ${reason}`,
     repeat: 'Repeat',
     download: 'Download audio',
     audioSaved: (path: string) => `Audio saved to ${path}`,

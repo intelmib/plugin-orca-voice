@@ -1,11 +1,12 @@
-import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
+import { execFile, execFileSync, spawn, type ChildProcess } from 'node:child_process'
+import { createHash, randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { copyFile, readFile } from 'node:fs/promises'
 import { homedir, networkInterfaces } from 'node:os'
 import { join } from 'node:path'
 import type { OrcaWorkerApi } from 'orca/worker'
 import { DEFAULT_LOCALE, messagesFor } from './i18n'
+import { findOrcaPlace, parseSessionId, readOrcaReply } from './orca-session'
 import { pluginKey } from './plugin-key'
 import { createPhoneStream } from './phone/phone-stream'
 import { defaultVoice, installBuiltin, installVoice, listBuiltinVoices, listDownloadableVoices, playCommand, synthCommand, unsupportedPlatform, type Command } from './speech/builtin-engine'
@@ -37,11 +38,16 @@ const STREAM_PORT = 8335
 const STREAM_TOKEN_BYTES = 16
 // Com o celular ouvindo, o run.sh só gera o áudio; este "player" não toca nada no computador.
 const SILENT_PLAYER = 'true'
-// A API de painel não tem área de transferência; a cópia é feita pelo comando de cada sistema.
+// A API de painel não tem área de transferência; copiar e colar usam o comando de cada sistema.
 const CLIPBOARD_COMMANDS: Record<string, string[]> = {
   linux: ['xclip', '-selection', 'clipboard'],
   darwin: ['pbcopy'],
   win32: ['clip']
+}
+const PASTE_COMMANDS: Record<string, string[]> = {
+  linux: ['xclip', '-selection', 'clipboard', '-o'],
+  darwin: ['pbpaste'],
+  win32: ['powershell', '-NoProfile', '-Command', 'Get-Clipboard']
 }
 const LINUX = process.platform === 'linux'
 const WINDOWS = process.platform === 'win32'
@@ -426,8 +432,7 @@ export default function activate(orca: OrcaWorkerApi) {
     return new Promise<{ copied: boolean }>((resolve, reject) => {
       const [command, ...args] = CLIPBOARD_COMMANDS[process.platform] ?? []
       if (!command) throw new Error(t.error.noClipboard)
-      const env = LINUX ? { ...process.env, DISPLAY: x11Display(t.error.noDisplay) } : process.env
-      const child = spawn(command, args, { stdio: ['pipe', 'ignore', 'pipe'], env })
+      const child = spawn(command, args, { stdio: ['pipe', 'ignore', 'pipe'], env: clipboardEnv(t.error.noDisplay) })
       let problem = ''
       child.stderr?.on('data', (chunk) => (problem += chunk))
       child.on('error', reject)
@@ -442,6 +447,17 @@ export default function activate(orca: OrcaWorkerApi) {
   })
   orca.panels.handle('voice.repeat', async ({ id }) => {
     await repeat(history.find((item) => item.id === id))
+    return publish()
+  })
+  orca.panels.handle('voice.readCopied', async () => {
+    const [command, ...args] = PASTE_COMMANDS[process.platform] ?? []
+    if (!command) throw new Error(t.error.noPaste)
+    const sessionId = parseSessionId(await pasteText(command, args, clipboardEnv(t.error.noDisplay)))
+    if (!sessionId) throw new Error(t.error.noCopiedId)
+    const reading = await readingOf(sessionId)
+    if (!reading) throw new Error(t.error.noReply)
+    await remember(reading)
+    await speak(reading)
     return publish()
   })
   orca.panels.handle('voice.select', async (input) => {
@@ -502,6 +518,31 @@ export default function activate(orca: OrcaWorkerApi) {
       const workspace = workspaces.find((item) => item.id === origin)
       if (workspace) entry.workspace = workspaceInfo(workspace)
     }
+  }
+
+  /** Leitura da última resposta de uma conversa, pelo ID do Claude ou do Orca. */
+  async function readingOf(sessionId: string): Promise<Reading | null> {
+    const file = findSessionFile(sessionId)
+    const claude = file ? lastAssistantReply(await readFile(file, 'utf8')) : null
+    const other = file ? null : await readOrcaReply(ORCA_CLI, sessionId)
+    const text = markdownToSpeech((claude ?? other)?.text ?? '')
+    if (!text) return null
+    // A mesma resposta pode já ter sido lida: o ID do Claude e o do Orca levam à mesma conversa.
+    const known = history.find((item) => item.id === claude?.id || item.text === text)
+    if (known) return known
+    if (claude) {
+      const reading: Reading = { id: claude.id, at: Date.now(), sessionId, text }
+      await updateSources([reading])
+      return reading
+    }
+    const { orcaSessionId, agent } = other!
+    const [{ worktreeId, title }, { workspaces }] = await Promise.all([findOrcaPlace(ORCA_CLI, orcaSessionId), orca.host.call('workspace.list')])
+    const workspace = workspaces.find((item) => `${item.projectId}::${item.path}` === worktreeId)
+    // A CLI não informa o id da mensagem; este sai da conversa e do texto, e dá nome ao .wav.
+    const id = createHash('sha256').update(`${orcaSessionId}\n${text}`).digest('hex')
+    const reading: Reading = { id, at: Date.now(), sessionId: orcaSessionId, text, agent, title }
+    await updateSources([reading], workspace?.id)
+    return reading
   }
 
   orca.settings.onDidChange(() => {
@@ -572,6 +613,22 @@ export default function activate(orca: OrcaWorkerApi) {
     await remember(reading)
     await speak(reading)
     await publish()
+  })
+}
+
+/** Ambiente dos comandos de copiar e colar. */
+function clipboardEnv(noDisplay: string): NodeJS.ProcessEnv {
+  return LINUX ? { ...process.env, DISPLAY: x11Display(noDisplay) } : process.env
+}
+
+/** Texto copiado; vazio se o que foi copiado não é texto. */
+function pasteText(command: string, args: string[], env: NodeJS.ProcessEnv): Promise<string> {
+  return new Promise((resolve, reject) => {
+    execFile(command, args, { env }, (error, stdout) => {
+      // Código numérico: o comando rodou e não achou texto. Outro erro: ele nem rodou.
+      if (error && typeof error.code !== 'number') reject(error)
+      else resolve(error ? '' : stdout)
+    })
   })
 }
 

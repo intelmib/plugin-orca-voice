@@ -51,6 +51,8 @@ declare module 'orca' {
     'voice.phone.copy': { output: { copied: boolean } }
     /** Guarda o caminho do script de voz. */
     'voice.engine.set': { input: { path: string }; output: VoiceState }
+    /** Lê a última resposta da conversa cujo ID está na área de transferência do computador. */
+    'voice.readCopied': { output: VoiceState }
     'voice.repeat': { input: { id: string }; output: VoiceState }
     /** Passa a ler as respostas com esta voz. */
     'voice.select': { input: VoiceChoice; output: VoiceState }

@@ -60,7 +60,7 @@ Quando o aviso some, a voz está pronta.
 
 Abra o painel pelo item **Voz ligada** / **Voz desligada** no rodapé do Orca.
 
-Ative **Ler respostas em voz alta** e envie uma mensagem ao agente. Quando ele terminar, o painel indica **Falando no PC** ou **Falando no celular**. Clique em **Parar a fala** para interromper apenas a leitura atual, ou em **Mudar para o celular** / **Mudar para o PC** para recomeçá-la no outro lugar; a troca vale só para essa leitura.
+Ative **Ler respostas em voz alta** e envie uma mensagem ao agente. Quando ele terminar, o painel indica **Falando no PC** ou **Falando no celular**. Clique nesse aviso amarelo para interromper apenas a leitura atual, ou em **Mudar para o celular** / **Mudar para o PC** para recomeçá-la no outro lugar; a troca vale só para essa leitura.
 
 ![Leituras com a worktree jardim/primavera, a conversa Calendário da horta e os controles de áudio](images/pt-BR/panel.png)
 
@@ -78,6 +78,10 @@ Em **Buscar leituras**, digite o nome da worktree, do agente, da conversa ou par
 
 - **Repetir** lê a resposta daquele cartão novamente.
 - **Baixar áudio** salva o arquivo WAV na pasta de downloads.
+
+### Ler um chat específico
+
+Se uma resposta não foi lida, ou se você quer o áudio de outro chat, copie o ID da sessão dele (o ID do Orca ou o do agente) e clique em **Ler chat do ID copiado**. O plugin lê a última resposta daquele chat e cria um cartão, com **Baixar áudio**. Funciona mesmo com a leitura automática desligada.
 
 O plugin lê a resposta final do agente principal. Subagentes e agentes delegados ficam de fora. Uma nova mensagem na mesma conversa interrompe a leitura anterior.
 
